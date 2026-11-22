@@ -28,6 +28,8 @@ class StampShape:
 
 HOLE_D, NUT_AF, NUT_DEPTH, NUT_Z = 5.5, 8.2, 4.4, -4.0
 STEP_MM = 1.0
+MITRE = 10          # mitre limit for every draft offset (loft and stepped fallback)
+OVERLAP = 0.5       # relief runs this far into the carrier, inside the carrier outline only
 
 
 def _polys(geom) -> list[Polygon]:
@@ -49,13 +51,13 @@ def _ring(coords, z: float) -> cq.Wire:
 def _loft(poly: Polygon, z0: float, height: float, grow: float) -> cq.Workplane | None:
     """Ruled loft from `poly` at z0 to its mitre offset by `grow` at z0 + height.
     None when the offset ring changes vertex count (concave corners that merge or vanish)."""
-    top = poly.buffer(grow, join_style=2, mitre_limit=10)
+    top = poly.buffer(grow, join_style=2, mitre_limit=MITRE)
     if not isinstance(top, Polygon) or len(top.exterior.coords) != len(poly.exterior.coords):
         return None
     solid = cq.Workplane("XY").add(cq.Solid.makeLoft([_ring(poly.exterior.coords, z0),
                                                       _ring(top.exterior.coords, z0 + height)], True))
     for hole in poly.interiors:             # holes shrink as the outside grows
-        inner = Polygon(hole).buffer(-grow, join_style=2, mitre_limit=10)
+        inner = Polygon(hole).buffer(-grow, join_style=2, mitre_limit=MITRE)
         if not isinstance(inner, Polygon) or len(inner.exterior.coords) != len(hole.coords):
             return None
         plug = cq.Solid.makeLoft([_ring(hole.coords, z0), _ring(inner.exterior.coords, z0 + height)], True)
@@ -79,7 +81,7 @@ def _drafted(poly: Polygon, z0: float, height: float) -> cq.Workplane:
         return lofted
     solid = None
     for i in range(int(math.ceil(height / STEP_MM))):
-        layer = poly.buffer(grow * i * STEP_MM, join_style=2, mitre_limit=5)
+        layer = poly.buffer(grow * i * STEP_MM, join_style=2, mitre_limit=MITRE)
         s = _prism(layer, z0 + i * STEP_MM, min(z0 + (i + 1) * STEP_MM, z0 + height))
         solid = s if solid is None else solid.union(s)
     return solid
@@ -132,8 +134,12 @@ def build_stamp(shape: StampShape, pocket: Polygon) -> cq.Workplane:
         raise ValueError(f"carrier splits into {len(_polys(carrier))} pieces: relief is too far from the bolts")
 
     body = _prism(carrier, -P.carrier, 0.0)
+    # nothing of the relief may pass the base outline (plus the allowed overhang), and
+    # nothing may sit above z=-8 outside the carrier outline
+    limit = outer.buffer(shape.may_overhang) if shape.may_overhang > 0 else outer
+    clip = _prism(limit, -P.stamp_total, -P.carrier).union(_prism(carrier, -P.carrier, -P.carrier + OVERLAP))
     for poly in _polys(shape.relief.buffer(0)):
-        body = body.union(_drafted(poly, -P.stamp_total, P.relief + 0.5))   # 0.5 mm overlap into the carrier
+        body = body.union(_drafted(poly, -P.stamp_total, P.relief + OVERLAP).intersect(clip))
     for h in holes:
         body = body.cut(_nut_trap(h, carrier))
     for x, y in holes:
