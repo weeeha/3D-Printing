@@ -9,3 +9,4 @@ reportlab>=4,<5
 pypdf>=4,<6
 pytest>=8
 scipy>=1.10,<2
+rtree>=1.2,<2
