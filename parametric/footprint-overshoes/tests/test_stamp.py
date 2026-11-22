@@ -203,3 +203,20 @@ def test_nut_trap_dimensions(pad_mesh):
         down = max(z for z in zs if z < -4.0)
         assert up - down == pytest.approx(4.4, abs=0.2)
         assert (up + down) / 2 == pytest.approx(-4.0, abs=0.2)
+
+
+def test_lug_grooves_cut_to_lug_depth():
+    # one 10 x 60 groove through the middle of a pad, 4 mm deep
+    groove = box(CX - 40, CY - 25, CX - 30, CY + 25)
+    pad = box(CX - 60, CY - 40, CX + 60, CY + 40)
+    sh = StampShape("t", "right", MultiPolygon([pad]), MultiPolygon(), 0.0, lug_depth=4.0,
+                    grooves=MultiPolygon([groove]))
+    m = to_mesh(build_stamp(sh, POCKET))
+    assert m.is_watertight
+
+    def first_hit_z(x, y):
+        loc, _, _ = m.ray.intersects_location([[x, y, -30.0]], [[0, 0, 1]])
+        return min(l[2] for l in loc)
+
+    assert first_hit_z(CX - 35, CY) == pytest.approx(-P.stamp_total + 4.0, abs=0.2)   # groove floor
+    assert first_hit_z(CX + 20, CY) == pytest.approx(-P.stamp_total, abs=0.2)         # lug top

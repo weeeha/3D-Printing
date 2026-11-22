@@ -22,6 +22,7 @@ class StampShape:
     claws: MultiPolygon       # wedge marks, part of relief, may be empty
     may_overhang: float       # mm the relief may pass the base outline (raptor 40, others 0)
     lug_depth: float = 0.0    # mm, tread lug height (reversed steps only)
+    grooves: MultiPolygon = MultiPolygon()   # channels between lugs, inside relief; lugs = relief - grooves
 
 
 # ---------------------------------------------------------------- builders
@@ -140,6 +141,9 @@ def build_stamp(shape: StampShape, pocket: Polygon) -> cq.Workplane:
     clip = _prism(limit, -P.stamp_total, -P.carrier).union(_prism(carrier, -P.carrier, -P.carrier + OVERLAP))
     for poly in _polys(shape.relief.buffer(0)):
         body = body.union(_drafted(poly, -P.stamp_total, P.relief + OVERLAP).intersect(clip))
+    if shape.lug_depth > 0 and not shape.grooves.is_empty:
+        for g in _polys(shape.grooves.intersection(shape.relief.buffer(0))):
+            body = body.cut(_prism(g, -P.stamp_total - 1.0, -P.stamp_total + shape.lug_depth))
     for h in holes:
         body = body.cut(_nut_trap(h, carrier))
     for x, y in holes:
