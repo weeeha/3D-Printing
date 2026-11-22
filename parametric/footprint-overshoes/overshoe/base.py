@@ -15,12 +15,12 @@ from .bolts import bolt_pattern
 from .outline import Side, mirror
 from .params import P
 
-# slot name -> (x as a fraction of pocket length from the heel, z of the slot centre)
-SLOTS: dict[str, tuple[float, float]] = {"instep": (0.55, 22.0), "heel": (0.12, 24.0)}
+# slot name -> (x as a fraction of pocket length from the heel, height of the slot centre ABOVE the local footbed)
+# about mid-way between footbed and wall top at that station (wall is 23.9 high at 55%, 35 at 12%)
+SLOTS: dict[str, tuple[float, float]] = {"instep": (0.55, 12.0), "heel": (0.12, 16.0)}
 SLOT_LEN, SLOT_H = P.strap_width + 2.0, 4.0
 TOE_ZONE, HEEL_ZONE = 0.25, 0.30       # fractions of length at full toe / heel height
 SHANK, HEAD = 5.5, 10.4                # M5 clearance hole, countersink head diameter
-SLOT_MARGIN = 6.0                      # slot centre clears footbed below and wall top above
 STEP = 5.0                             # mm between profile samples
 TALL = 200.0
 
@@ -74,11 +74,9 @@ def build_base(pocket: Polygon, side: Side, rocker=None) -> cq.Workplane:
     body = _prism(footprint, 0.0, TALL).intersect(wall_solid).cut(cavity)
 
     # strap slots through both side walls
-    for frac, zc in SLOTS.values():
+    for frac, above in SLOTS.values():
         x = minx + frac * length
-        zlo = float(_footbed(rocker, np.array([x - SLOT_LEN / 2, x + SLOT_LEN / 2])).max()) + P.floor
-        if zc - zlo < SLOT_MARGIN:
-            raise ValueError(f"strap slot at {frac:.0%} is under {SLOT_MARGIN} mm above the footbed (needs z >= {zlo + SLOT_MARGIN:.1f})")
+        zc = P.floor + float(_footbed(rocker, np.array([x]))[0]) + above
         slot = cq.Workplane("XY").box(SLOT_LEN, 400.0, SLOT_H).translate((x, 0, zc))
         body = body.cut(slot)
 

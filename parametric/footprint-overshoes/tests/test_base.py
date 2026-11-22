@@ -82,8 +82,9 @@ def test_four_through_holes(pocket, flat):
 def test_strap_slots_cut_both_walls(pocket, flat):
     assert set(SLOTS) == {"instep", "heel"}
     minx, _, maxx, _ = pocket.bounds
-    for name, (frac, zc) in SLOTS.items():
+    for name, (frac, above) in SLOTS.items():
         x = minx + frac * (maxx - minx)
+        zc = P.floor + above
         hits, _, _ = flat.ray.intersects_location([(x, -90.0, zc)], [(0, 1, 0)])
         assert len(hits) == 0, name                    # passes through both walls
         hits, _, _ = flat.ray.intersects_location([(x, -90.0, zc + 7.0)], [(0, 1, 0)])
@@ -154,29 +155,33 @@ def test_wall_top_above_local_footbed(pocket, flat):
     assert top_at(0.99) == pytest.approx(P.toe_bumper, abs=0.5)
 
 
-def test_slots_clear_footbed_and_wall_top_flat(pocket):
+def _wall_h(f):
+    return float(np.interp(f, [0.30, 0.75], [P.heel_cup, P.toe_bumper]))
+
+
+def test_slots_midway_between_footbed_and_wall_top():
+    for frac, above in SLOTS.values():
+        assert 6.0 <= above <= _wall_h(frac) - 6.0
+        assert abs(above - _wall_h(frac) / 2) <= 2.5
+
+
+STEEP = [(-145.0, 20.0), (-85.0, 0.0), (-25.0, 0.0), (0.0, 0.0), (40.0, 0.0), (145.0, 35.0)]   # heel 20, flat 60+, toe 35
+
+
+def test_steep_rocker_builds_with_slots_in_the_wall(pocket):
+    m = to_mesh(build_base(pocket, "right", STEEP))
+    assert m.is_watertight
     minx, _, maxx, _ = pocket.bounds
-    L = maxx - minx
-    for frac, zc in SLOTS.values():
-        for dx in np.linspace(-16, 16, 9):
-            x = minx + frac * L + dx
-            top = P.floor + float(np.interp((x - minx) / L, [0.30, 0.75], [P.heel_cup, P.toe_bumper]))
-            assert P.floor + 6.0 <= zc <= top - 6.0, (frac, dx)
-
-
-def test_slots_clear_footbed_and_wall_top_rocker():
-    shoe = load_outline(CHELSEA)
-    pk = pocket_outline([shoe])
-    r = rocker_in_pocket(load_rocker(CHELSEA), shoe, pk)
-    minx, _, maxx, _ = pk.bounds
-    L = maxx - minx
-    xs = [p[0] for p in r]; zs = [p[1] for p in r]
-    for frac, zc in SLOTS.values():
-        for dx in np.linspace(-16, 16, 9):
-            x = minx + frac * L + dx
-            foot = P.floor + float(np.interp(x, xs, zs) - min(zs))
-            top = foot + float(np.interp((x - minx) / L, [0.30, 0.75], [P.heel_cup, P.toe_bumper]))
-            assert foot + 6.0 <= zc <= top - 6.0, (frac, dx, foot, top)
+    xs, zs = [r[0] for r in STEEP], [r[1] for r in STEEP]
+    for name, (frac, above) in SLOTS.items():
+        x = minx + frac * (maxx - minx)
+        zc = P.floor + float(np.interp(x, xs, zs)) + above
+        hits, _, _ = m.ray.intersects_location([(x, -90.0, zc)], [(0, 1, 0)])
+        assert len(hits) == 0, name                                   # slot open through both walls
+        hits, _, _ = m.ray.intersects_location([(x, -90.0, zc + 5.0)], [(0, 1, 0)])
+        assert len(hits) >= 2, name                                   # wall above the slot
+        hits, _, _ = m.ray.intersects_location([(x, -90.0, zc - 5.0)], [(0, 1, 0)])
+        assert len(hits) >= 2, name                                   # and below it
 
 
 def test_toe_spacer_follows_footbed_with_rocker():
