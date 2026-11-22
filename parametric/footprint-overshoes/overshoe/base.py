@@ -20,6 +20,7 @@ SLOTS: dict[str, tuple[float, float]] = {"instep": (0.55, 22.0), "heel": (0.12, 
 SLOT_LEN, SLOT_H = P.strap_width + 2.0, 4.0
 TOE_ZONE, HEEL_ZONE = 0.25, 0.30       # fractions of length at full toe / heel height
 SHANK, HEAD = 5.5, 10.4                # M5 clearance hole, countersink head diameter
+SLOT_MARGIN = 6.0                      # slot centre clears footbed below and wall top above
 STEP = 5.0                             # mm between profile samples
 TALL = 200.0
 
@@ -56,16 +57,15 @@ def build_base(pocket: Polygon, side: Side, rocker=None) -> cq.Workplane:
     minx, _, maxx, _ = pocket.bounds
     length = maxx - minx
     x0, x1 = minx - P.wall - 1, maxx + P.wall + 1   # profiles must cover the whole footprint
-    xs = np.unique(np.append(np.arange(x0, x1, STEP), x1))
+    knots = [minx + HEEL_ZONE * length, minx + (1 - TOE_ZONE) * length]
+    xs = np.unique(np.concatenate([np.arange(x0, x1, STEP), knots, [x1]]))
     bed = P.floor + _footbed(rocker, xs)
     foot_pts = [(float(x), float(z)) for x, z in zip(xs, bed)]
     floor_solid = _side_prism([(xs[0], -1.0)] + foot_pts + [(xs[-1], -1.0)])
 
-    # wall top: heel height over the rear zone, toe height over the front zone, ramp between
-    heel_top = P.floor + float(_footbed(rocker, np.array([minx]))[0]) + P.heel_cup
-    toe_top = P.floor + float(_footbed(rocker, np.array([maxx]))[0]) + P.toe_bumper
-    t = np.clip((xs - (minx + HEEL_ZONE * length)) / ((1 - TOE_ZONE - HEEL_ZONE) * length), 0, 1)
-    top = np.maximum(heel_top + t * (toe_top - heel_top), bed + P.toe_bumper)
+    # wall top = local footbed + H(f): 35 up to 30% from the heel, 15 from 75%, linear between
+    f = (xs - minx) / length
+    top = bed + np.interp(f, [HEEL_ZONE, 1 - TOE_ZONE], [P.heel_cup, P.toe_bumper])
     top_pts = [(float(x), float(z)) for x, z in zip(xs, top)]
     wall_solid = _side_prism([(xs[0], -1.0)] + top_pts + [(xs[-1], -1.0)])
 
@@ -77,8 +77,8 @@ def build_base(pocket: Polygon, side: Side, rocker=None) -> cq.Workplane:
     for frac, zc in SLOTS.values():
         x = minx + frac * length
         zlo = float(_footbed(rocker, np.array([x - SLOT_LEN / 2, x + SLOT_LEN / 2])).max()) + P.floor
-        if zc - SLOT_H / 2 <= zlo:
-            raise ValueError(f"strap slot at {frac:.0%} sits in the footbed (needs z > {zlo:.1f})")
+        if zc - zlo < SLOT_MARGIN:
+            raise ValueError(f"strap slot at {frac:.0%} is under {SLOT_MARGIN} mm above the footbed (needs z >= {zlo + SLOT_MARGIN:.1f})")
         slot = cq.Workplane("XY").box(SLOT_LEN, 400.0, SLOT_H).translate((x, 0, zc))
         body = body.cut(slot)
 
@@ -93,7 +93,7 @@ def build_base(pocket: Polygon, side: Side, rocker=None) -> cq.Workplane:
     return body
 
 
-def build_toe_spacer(pocket: Polygon, shoe: Polygon) -> cq.Workplane | None:
+def build_toe_spacer(pocket: Polygon, shoe: Polygon, rocker=None) -> cq.Workplane | None:
     """TPU plug between the shoe's toe (heel-aligned) and the pocket toe wall, leaving
     P.clearance of play. None when the gap is already at most P.clearance."""
     aligned = affinity.translate(shoe, pocket.bounds[0] + P.clearance - shoe.bounds[0], 0)
@@ -105,8 +105,14 @@ def build_toe_spacer(pocket: Polygon, shoe: Polygon) -> cq.Workplane | None:
     parts = [g for g in getattr(region, "geoms", [region]) if g.area > 20.0]
     if not parts:
         return None
+    sx = np.unique(np.append(np.arange(tip, pocket.bounds[2], STEP), pocket.bounds[2]))
+    sx = np.concatenate([[sx[0] - 1], sx, [sx[-1] + 1]])
+    # with a rocker the plug sits on the footbed (z = floor + rocker); without, flat from z 0
+    lo = _footbed(rocker, sx) + (P.floor if rocker else 0.0)
+    bottom = [(float(x), float(z)) for x, z in zip(sx, lo)]
+    wedge = _side_prism(bottom + [(x, z + P.toe_bumper) for x, z in reversed(bottom)])
     solid = None
     for g in parts:
-        s = _prism(Polygon(g.exterior), 0.0, P.toe_bumper)
+        s = _prism(Polygon(g.exterior), -1.0, TALL).intersect(wedge)
         solid = s if solid is None else solid.union(s)
     return solid

@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from shapely.geometry import LineString
 
 from overshoe.base import SLOTS, build_base, build_toe_spacer, rocker_in_pocket
 from overshoe.bolts import bolt_pattern
@@ -9,7 +10,7 @@ from overshoe.params import P
 from tests.helpers import to_mesh
 
 CHELSEA = "inputs/vessi-chelsea-10.json"
-ROCKER = [(-140.0, 9.0), (-40.0, 0.0), (130.0, 27.0)]   # already in the pocket frame
+ROCKER = [(-140.0, 9.0), (-40.0, 0.0), (60.0, 0.0), (130.0, 27.0)]   # pocket frame; flat under the ball like the real scan
 
 
 @pytest.fixture(scope="module")
@@ -133,3 +134,64 @@ def test_real_chelsea_right_base_with_rocker():
     fits, angle = bed_fit(pk.buffer(P.wall), P.p1s_bed)
     print(f"Chelsea base on P1S: fits={fits} angle={angle:.1f}")
     assert fits, f"base does not fit the P1S at {angle:.1f} deg"
+
+
+def _spacer_pair():
+    big, small = placeholder_outline(305, 112), placeholder_outline(296, 108)
+    return pocket_outline([big, small]), small
+
+
+def test_wall_top_above_local_footbed(pocket, flat):
+    minx, _, maxx, _ = pocket.bounds
+    L = maxx - minx
+    def top_at(f):
+        x = minx + f * L
+        chord = pocket.buffer(P.wall).intersection(LineString([(x, -90), (x, 90)]))
+        y = chord.bounds[1] + 1.5
+        return first_hit_z(flat, x, y) - P.floor
+    assert top_at(0.002) == pytest.approx(P.heel_cup, abs=0.5)
+    assert top_at(0.5) == pytest.approx(26.1, abs=1.0)
+    assert top_at(0.99) == pytest.approx(P.toe_bumper, abs=0.5)
+
+
+def test_slots_clear_footbed_and_wall_top_flat(pocket):
+    minx, _, maxx, _ = pocket.bounds
+    L = maxx - minx
+    for frac, zc in SLOTS.values():
+        for dx in np.linspace(-16, 16, 9):
+            x = minx + frac * L + dx
+            top = P.floor + float(np.interp((x - minx) / L, [0.30, 0.75], [P.heel_cup, P.toe_bumper]))
+            assert P.floor + 6.0 <= zc <= top - 6.0, (frac, dx)
+
+
+def test_slots_clear_footbed_and_wall_top_rocker():
+    shoe = load_outline(CHELSEA)
+    pk = pocket_outline([shoe])
+    r = rocker_in_pocket(load_rocker(CHELSEA), shoe, pk)
+    minx, _, maxx, _ = pk.bounds
+    L = maxx - minx
+    xs = [p[0] for p in r]; zs = [p[1] for p in r]
+    for frac, zc in SLOTS.values():
+        for dx in np.linspace(-16, 16, 9):
+            x = minx + frac * L + dx
+            foot = P.floor + float(np.interp(x, xs, zs) - min(zs))
+            top = foot + float(np.interp((x - minx) / L, [0.30, 0.75], [P.heel_cup, P.toe_bumper]))
+            assert foot + 6.0 <= zc <= top - 6.0, (frac, dx, foot, top)
+
+
+def test_toe_spacer_follows_footbed_with_rocker():
+    shoe = load_outline(CHELSEA)
+    small = placeholder_outline(270, 100)   # shorter than the Chelsea, so a spacer is needed
+    pk = pocket_outline([shoe])
+    r = rocker_in_pocket(load_rocker(CHELSEA), shoe, pk)
+    sp = build_toe_spacer(pk, small, r)
+    assert sp is not None
+    m = to_mesh(sp)
+    assert m.is_watertight
+    xs = [p[0] for p in r]; zs = [p[1] for p in r]
+    x0, x1 = m.bounds[0][0], m.bounds[1][0]
+    for x in np.linspace(x0 + 3, x1 - 3, 3):
+        hits, _, _ = m.ray.intersects_location([(x, 0.0, -50.0)], [(0, 0, 1)])
+        want = P.floor + float(np.interp(x, xs, zs) - min(zs))
+        assert hits[:, 2].min() == pytest.approx(want, abs=0.5), x
+        assert hits[:, 2].max() - hits[:, 2].min() == pytest.approx(P.toe_bumper, abs=0.5)
