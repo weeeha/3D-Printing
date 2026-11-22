@@ -1,16 +1,18 @@
 import numpy as np
 import pytest
-import trimesh
 from shapely.geometry import Polygon
 
 from overshoe.base import SLOT_H, SLOT_LEN
 from overshoe.params import P
-from overshoe.straps import (HOLE_D, PEG_HEAD_D, PEG_SHANK_D, SLOT_MAX_T, SLOT_MAX_W,
-                             STRAP_T, PAD_T, build_coupon, build_keeper, build_peg,
-                             build_strap, strap_lengths)
+from overshoe.straps import (BLOCK_L, FOLD, HOLE_D, KEEPER_IN, PAD_T, PEG_HEAD_D, PEG_HEAD_H,
+                             PEG_SHANK_D, PEG_SHANK_H, SHOE_FACE, SLOT_MAX_T, SLOT_MAX_W,
+                             STRAP_T, THREAD_END, TIP_PEG_X, build_coupon, build_keeper,
+                             build_peg, build_strap, strap_lengths)
 from tests.helpers import to_mesh
 
 TPU_G_PER_CM3 = 1.21
+PEG_TOTAL = STRAP_T + PEG_SHANK_H + PEG_HEAD_H        # 7.0, a peg standing on the strap
+PADS = {"instep": (50.0, 150.0), "heel": (50.0, 120.0)}
 
 
 @pytest.fixture(scope="module")
@@ -44,13 +46,34 @@ def _holes(mesh, z):
     return [a for a in loops if any(b is not a and b.area > a.area and b.contains(a) for b in loops)]
 
 
+def _threading_body(mesh):
+    """Vertices of the end that threads through the slot, without the tip peg that snaps it shut."""
+    end = mesh.vertices[mesh.vertices[:, 0] < mesh.bounds[0][0] + THREAD_END]
+    return end[np.abs(end[:, 0] - TIP_PEG_X) > PEG_HEAD_D / 2 + 0.1]
+
+
+def _check_anchor(mesh):
+    """Tip peg on the +Z face, its mating hole FOLD away, both inside the threading end, ends fit the slot."""
+    assert SHOE_FACE == (0.0, 0.0, 1.0)
+    x0 = mesh.bounds[0][0]
+    head = mesh.vertices[(mesh.vertices[:, 2] > STRAP_T + PEG_SHANK_H + 0.5) & (mesh.vertices[:, 0] < x0 + THREAD_END)]
+    assert head[:, 2].max() == pytest.approx(PEG_TOTAL, abs=1e-6)     # head stands on +Z, the face that meets the hole after the fold
+    peg_x = (head[:, 0].max() + head[:, 0].min()) / 2
+    assert np.ptp(head[:, 0]) == pytest.approx(PEG_HEAD_D, abs=0.15)
+    near = [h for h in _holes(mesh, STRAP_T / 2) if abs(h.centroid.x - (peg_x + FOLD)) < 3.0]
+    assert len(near) == 1
+    assert near[0].centroid.x - peg_x == pytest.approx(FOLD, abs=0.1)
+    assert near[0].centroid.x - peg_x == pytest.approx(2 * (P.wall + 3.0), abs=0.1)
+    yc = (mesh.bounds[0][1] + mesh.bounds[1][1]) / 2
+    assert abs(near[0].centroid.y - yc) < 0.1 and abs((head[:, 1].max() + head[:, 1].min()) / 2 - yc) < 0.1   # on the centre line
+    assert near[0].bounds[2] < x0 + THREAD_END
+    body = _threading_body(mesh)
+    assert body[:, 2].max() <= SLOT_MAX_T
+    assert np.ptp(body[:, 1]) <= SLOT_MAX_W and np.ptp(mesh.vertices[:, 1]) <= SLOT_MAX_W
+
+
 def test_lengths():
     assert strap_lengths == {"instep": 260.0, "heel": 220.0}
-
-
-def test_slot_clearance_constants():
-    assert SLOT_MAX_T <= SLOT_H - 0.4 + 1e-9 and SLOT_MAX_W <= SLOT_LEN - 1.0 + 1e-9
-    assert (SLOT_LEN, SLOT_H) == (32.0, 4.0)
 
 
 @pytest.mark.parametrize("kind", ["instep", "heel"])
@@ -61,61 +84,69 @@ def test_strap_dimensions_and_flat(kind):
     assert abs(size[1] - P.strap_width) <= 0.2
     assert abs(size[0] - strap_lengths[kind]) <= 0.2
     assert m.bounds[0][2] == pytest.approx(0.0, abs=1e-6)
-    assert size[2] == pytest.approx(STRAP_T + PAD_T, abs=1e-6)
+    assert size[2] == pytest.approx(PEG_TOTAL, abs=1e-6)           # tallest feature is the tip peg
 
 
-def test_strap_holes_ten_over_last_80(strap):
-    holes = _holes(strap, STRAP_T / 2)
+def test_strap_holes_ten_with_end_margin(strap):
+    length = strap.bounds[1][0] - strap.bounds[0][0]
+    holes = [h for h in _holes(strap, STRAP_T / 2) if h.centroid.x > THREAD_END]
     assert len(holes) == 10
     xs = sorted(h.centroid.x for h in holes)
-    length = strap.bounds[1][0] - strap.bounds[0][0]
-    assert xs[0] >= strap.bounds[0][0] + length - 80.0
-    assert np.allclose(np.diff(xs), 8.0, atol=0.05)
+    assert xs[0] >= length - 82.0 and np.allclose(np.diff(xs), 8.0, atol=0.05)
+    assert length - (xs[-1] + HOLE_D / 2) >= 6.0 - 0.05            # last hole's edge, from the free end
     for h in holes:
         assert h.bounds[2] - h.bounds[0] == pytest.approx(HOLE_D, abs=0.1)
 
 
-def test_strap_pad_is_6_wide_and_1p2_thick(strap):
-    thick = strap.vertices[strap.vertices[:, 2] > STRAP_T + 1e-6]
-    assert thick[:, 2].max() == pytest.approx(STRAP_T + PAD_T, abs=1e-6)
-    assert thick[:, 1].max() - thick[:, 1].min() == pytest.approx(6.0, abs=0.05)
+@pytest.mark.parametrize("kind", ["instep", "heel"])
+def test_strap_pad_full_width_on_shoe_face(kind):
+    m = to_mesh(build_strap(kind, strap_lengths[kind]), 0.05)
+    a, b = PADS[kind]
+    mid = (a + b) / 2
+    z_in_pad = STRAP_T + PAD_T / 2
+    for y in (-14.5, 0.0, 14.5):                                    # whole width, both edges and centre
+        assert m.contains([[mid, y, z_in_pad]])[0]
+        assert not m.contains([[mid, y, STRAP_T + PAD_T + 0.3]])[0]   # nothing above the pad
+    for x in (a - 5.0, b + 5.0):                                    # absent outside the span
+        for y in (-14.5, 0.0, 14.5):
+            assert not m.contains([[x, y, z_in_pad]])[0]
+    pad_top = m.vertices[(m.vertices[:, 0] > a - 0.1) & (m.vertices[:, 0] < b + 0.1)]
+    assert pad_top[:, 2].max() == pytest.approx(STRAP_T + PAD_T, abs=1e-6)
+    assert np.ptp(pad_top[:, 1]) == pytest.approx(P.strap_width, abs=0.1)
 
 
-def test_strap_threading_end_fits_slot(strap):
-    end = strap.vertices[strap.vertices[:, 0] < strap.bounds[0][0] + 40.0]
-    assert end[:, 2].max() <= SLOT_MAX_T
-    assert end[:, 1].max() - end[:, 1].min() <= SLOT_MAX_W
+def test_strap_anchor(strap):
+    _check_anchor(strap)
 
 
-def test_peg_head_hole_shank(peg):
+def test_peg_tab_anchor_and_main_peg(peg):
     assert peg.is_watertight
-    assert PEG_HEAD_D == 5.2 and PEG_SHANK_D == 3.8 and HOLE_D == 4.2
-    assert PEG_SHANK_D < HOLE_D < PEG_HEAD_D
-    # measured on the mesh: widest peg section above the tab is the head
-    top = peg.vertices[peg.vertices[:, 2] > peg.bounds[1][2] - 0.5]
-    assert np.ptp(top[:, 1]) == pytest.approx(PEG_HEAD_D, abs=0.15)
-    small = [p for p in _loops(peg, STRAP_T + 1.0) if p.area < 30.0]
-    assert len(small) == 1
-    assert small[0].bounds[2] - small[0].bounds[0] == pytest.approx(PEG_SHANK_D, abs=0.15)
-
-
-def test_peg_flat_and_tab_threads_slot(peg):
     assert peg.bounds[0][2] == pytest.approx(0.0, abs=1e-6)
-    tab = peg.vertices[peg.vertices[:, 0] < peg.bounds[0][0] + 40.0]
-    assert tab[:, 2].max() <= SLOT_MAX_T
-    assert np.ptp(tab[:, 1]) <= SLOT_MAX_W
-    assert np.ptp(peg.vertices[:, 1]) <= SLOT_MAX_W
+    assert peg.bounds[1][2] - peg.bounds[0][2] == pytest.approx(PEG_TOTAL, abs=1e-6)
+    _check_anchor(peg)
+    # main peg: head 5.2 over a 3.8 shank, both measured on the mesh, with a 4.2 strap hole between them
+    shanks = [p for p in _loops(peg, STRAP_T + 1.0) if p.area < 30.0]
+    assert len(shanks) == 2
+    head = [p for p in _loops(peg, STRAP_T + PEG_SHANK_H + 0.5) if p.area < 30.0]
+    assert len(head) == 2
+    hole = [h for h in _holes(peg, STRAP_T / 2)][0]
+    shank_w = shanks[0].bounds[2] - shanks[0].bounds[0]
+    head_w = head[0].bounds[2] - head[0].bounds[0]
+    hole_w = hole.bounds[2] - hole.bounds[0]
+    assert shank_w == pytest.approx(3.8, abs=0.15) and head_w == pytest.approx(5.2, abs=0.15) and hole_w == pytest.approx(4.2, abs=0.1)
+    assert shank_w < hole_w < head_w
+    assert PEG_SHANK_H > STRAP_T                                     # shank is longer than the strap it passes
 
 
-def test_keeper_inner_opening(keeper):
+def test_keeper_opening_fits_strap_and_tail(keeper):
     assert keeper.is_watertight
     assert keeper.bounds[0][2] == pytest.approx(0.0, abs=1e-6)
     rings = _holes(keeper, keeper.bounds[1][2] / 2)
     assert len(rings) == 1
     b = rings[0].bounds
-    assert b[2] - b[0] == pytest.approx(30.6, abs=0.05)
-    assert b[3] - b[1] == pytest.approx(3.0, abs=0.05)
-    assert 30.0 < 30.6 and 2.4 < 3.0
+    assert b[2] - b[0] > P.strap_width and b[2] - b[0] == pytest.approx(P.strap_width + 0.6, abs=0.05)
+    assert b[3] - b[1] > 2 * STRAP_T and b[3] - b[1] == pytest.approx(2 * STRAP_T + 0.6, abs=0.05)
+    assert (b[2] - b[0], b[3] - b[1]) == pytest.approx(KEEPER_IN, abs=0.05)
 
 
 def test_coupon(coupon):
@@ -123,23 +154,24 @@ def test_coupon(coupon):
     assert coupon.bounds[0][2] == pytest.approx(0.0, abs=1e-6)
     size = coupon.bounds[1] - coupon.bounds[0]
     assert size[0] <= 120.0 and size[1] <= 120.0
-    parts = coupon.split(only_watertight=False)
-    assert len(parts) == 3
+    assert size[2] == pytest.approx(PEG_TOTAL, abs=1e-6)
+    assert len(coupon.split(only_watertight=False)) == 3
     grams = coupon.volume / 1000.0 * TPU_G_PER_CM3
     print(f"coupon estimate {grams:.1f} g, volume {coupon.volume/1000:.2f} cm3")
     assert grams < 15.0
 
 
 def test_coupon_contents(coupon):
-    strap_piece = max(coupon.split(only_watertight=False), key=lambda p: np.ptp(p.vertices[:, 0]) * np.ptp(p.vertices[:, 1]) if abs(np.ptp(p.vertices[:, 0]) - 60) < 0.2 else 0)
-    assert np.ptp(strap_piece.vertices[:, 0]) == pytest.approx(60.0, abs=0.2)
-    assert len(_holes(strap_piece, STRAP_T / 2)) >= 3
-    # slot test block: exactly the base's slot, 4 mm thick
-    block = [p for p in coupon.split(only_watertight=False)
-             if abs(np.ptp(p.vertices[:, 0]) - 40.0) < 0.2]
+    parts = coupon.split(only_watertight=False)
+    piece = [p for p in parts if abs(np.ptp(p.vertices[:, 0]) - 60.0) < 0.2]
+    assert len(piece) == 1
+    assert len([h for h in _holes(piece[0], STRAP_T / 2) if h.centroid.x > THREAD_END - 15]) >= 3
+    _check_anchor(piece[0])                                          # one fold-back anchor is printed and can be tried
+    block = [p for p in parts if abs(np.ptp(p.vertices[:, 0]) - BLOCK_L) < 0.2]
     assert len(block) == 1
     assert np.ptp(block[0].vertices[:, 2]) == pytest.approx(P.wall, abs=1e-6)
     slots = _holes(block[0], P.wall / 2)
     assert len(slots) == 1
     b = slots[0].bounds
     assert (b[2] - b[0], b[3] - b[1]) == pytest.approx((SLOT_LEN, SLOT_H), abs=0.05)
+    assert (b[2] - b[0]) - SLOT_MAX_W == pytest.approx(1.0, abs=0.05) and (b[3] - b[1]) - SLOT_MAX_T == pytest.approx(0.4, abs=0.05)
