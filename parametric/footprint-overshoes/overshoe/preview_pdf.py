@@ -15,7 +15,8 @@ from shapely.geometry import MultiPolygon, Polygon
 from .outline import PLACEHOLDERS
 
 MM = 72.0 / 25.4
-MARGIN = 8.0          # mm of unprinted border kept free all round
+MARGIN = 16.0         # mm border all round: cut marks and labels live in it, at least 8 mm from every paper edge
+TEXT_EDGE = 10.0      # mm from the bottom edge to the label baseline
 CHECK = 100.0         # mm, the check square
 PAD = 5.0             # mm of paper around the drawing
 MARK = 5.0            # mm, length of each cut-mark stroke
@@ -115,7 +116,7 @@ def tile_pdf(outlines: dict[str, Polygon | MultiPolygon], path: Path, page=lette
                 c.setFillColorRGB(*COLOURS[k % len(COLOURS)])
                 c.drawString((MARGIN + 28 * k) * MM + 6, (MARGIN + h + 3) * MM, name[:22])
             c.setFillColorRGB(0, 0, 0)
-            c.drawString((MARGIN + 6) * MM, 3.5 * MM,
+            c.drawString((MARGIN + 6) * MM, TEXT_EDGE * MM,
                          f"row {r + 1} of {ny}, column {col + 1} of {nx}  |  {LABEL}  |  "
                          f"overlap {overlap:g} mm, cut on the marks")
 

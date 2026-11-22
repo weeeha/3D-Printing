@@ -23,7 +23,9 @@ from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import conftest  # noqa: E402,F401  (puts cad-skill on sys.path)
+from overshoe._paths import add_cad_skill  # noqa: E402
+
+add_cad_skill()
 
 from overshoe.base import build_base, build_toe_spacer, rocker_in_pocket  # noqa: E402
 from overshoe.bolts import bolt_pattern  # noqa: E402
@@ -37,7 +39,7 @@ from overshoe.stamp import build_stamp  # noqa: E402
 from overshoe.straps import build_coupon, build_keeper, build_peg, build_strap  # noqa: E402
 
 DEFAULT_OUTLINES = [HERE / "inputs" / "vessi-chelsea-10.json"]
-PRINT_DIR = HERE.parent.parent / "print" / "footprint-overshoes"
+PRINT_DIR = HERE.parent.parent / "print" / "footprint-overshoes"   # default: <PRINT_DIR>/<set>/
 
 # grams_est: TPU 95A is 1.21 g/cm3. The print is 4 walls of 0.42 mm lines over the whole surface
 # (the shell), plus 5 solid layers of 0.2 mm under the top and over the bottom, plus 25% gyroid in
@@ -104,12 +106,16 @@ def parse(argv=None):
     ap.add_argument("--out", type=Path, default=HERE / "out")
     ap.add_argument("--outline", type=Path, action="append", help="sole outline JSON (repeatable); replaces the default Chelsea")
     ap.add_argument("--placeholder", action="store_true", help="add the 305 x 112 stand-in (for the unscanned Courtside)")
+    ap.add_argument("--print-dir", type=Path, default=None, help="where --export-3mf writes (default print/footprint-overshoes/<set>/)")
     ap.add_argument("--export-3mf", action="store_true", help="write print-ready .3mf files; refused while a placeholder is an input")
     return ap.parse_args(argv)
 
 
 def main(argv=None) -> int:
     args = parse(argv)
+    if args.part_set == "all":
+        print("--set all: only first-test is available until the animal stamps exist (Task 11)", file=sys.stderr)
+        return 2
     paths = [p.resolve() for p in args.outline] if args.outline else DEFAULT_OUTLINES
     shoes = [load_outline(p) for p in paths]
     chelsea, rocker_raw = shoes[0], load_rocker(paths[0])
@@ -171,21 +177,26 @@ def main(argv=None) -> int:
     # 1:1 template: Chelsea sole (heel aligned the way the pocket places it), base outline, stamp's ground face, bolts
     shoe_in_pocket = affinity.translate(chelsea, pocket.bounds[0] + P.clearance - chelsea.bounds[0], 0)
     ref = stamp_shape_right if stamp_shape_right is not None else reversed_stamp(chelsea, "right", pocket=pocket)
-    contact = ref.relief.buffer(0).difference(ref.grooves.buffer(0)) if getattr(ref, "grooves", None) is not None else ref.relief
+    contact = ref.relief.buffer(0).difference(ref.grooves.buffer(0))
     holes = [Point(x, y).buffer(P.bolt / 2 + 0.25, 32) for x, y in bolt_pattern(pocket)]
     layers = {"Chelsea sole": shoe_in_pocket, "base outline": pocket.buffer(P.wall, join_style=1),
               "stamp ground face": contact, "bolt holes": unary_union(holes)}
     pages = tile_pdf(layers, out / "outlines-1to1.pdf", placeholder=placeholder_in)
-    report["outlines-1to1.pdf"] = {"pages": pages}
+    report["pdf"] = {"file": "outlines-1to1.pdf", "pages": pages}
     print(f"  outlines-1to1.pdf: {pages} sheets", flush=True)
 
     if args.export_3mf:
-        PRINT_DIR.mkdir(parents=True, exist_ok=True)
+        pdir = args.print_dir or PRINT_DIR / args.part_set
+        pdir.mkdir(parents=True, exist_ok=True)
         for name, wp in exports:
-            cq.exporters.export(wp, str(PRINT_DIR / f"{name}.3mf"))
-        print(f"  3mf files in {PRINT_DIR}")
+            cq.exporters.export(wp, str(pdir / f"{name}.3mf"))
+        print(f"  3mf files in {pdir}")
 
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+    unfit = [k for k, v in report.items() if isinstance(v, dict) and v.get("printer") == "none"]
+    if unfit:
+        print(f"WARNING: fits neither the P1S nor the Chiron bed: {', '.join(unfit)}", file=sys.stderr)
+        return 1
     print(f"wrote {out / 'report.json'}")
     return 0
 

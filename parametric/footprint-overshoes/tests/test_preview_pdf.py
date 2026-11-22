@@ -49,6 +49,49 @@ def test_placeholder_detected_from_the_registry(tmp_path):
     assert "PLACEHOLDER" in pypdf.PdfReader(tmp_path / "p.pdf").pages[0].extract_text()
 
 
-def test_adjacent_sheets_overlap_by_ten_mm(tmp_path):
-    n = tile_pdf({"bar": box(0, 0, 400, 20)}, tmp_path / "b.pdf", overlap=10.0)
-    assert n >= 2
+def _paths(page):
+    """Closed outline paths of a sheet, as lists of (x, y) in pt, in drawing order."""
+    data = page.get_contents().get_data().decode("latin1")
+    out = []
+    for line in data.splitlines():
+        if line.endswith("l h") or " l h" in line:
+            out.append([(float(x), float(y)) for x, y in re.findall(r"([\d.]+) ([\d.]+) [ml]\b", line)])
+    return out
+
+
+def test_feature_straddling_a_seam_appears_on_both_sheets(tmp_path):
+    from overshoe import preview_pdf as pp
+    w = 11 * 25.4 - 2 * pp.MARGIN                          # landscape printable width: the layout needs fewest sheets
+    seam = w - pp.PAD                                      # world x where sheet 1 ends (drawing starts 5 mm left of x=0)
+    n = tile_pdf({"bar": box(0, 0, 400, 5), "mark": box(seam - 4, 0, seam + 4, 5)}, tmp_path / "b.pdf")
+    assert n == 2
+    first, second = pypdf.PdfReader(tmp_path / "b.pdf").pages
+    left, right = pp.MARGIN * pp.MM, (pp.MARGIN + w) * pp.MM
+    mark1 = [x for x, _ in _paths(first)[1]]
+    mark2 = [x for x, _ in _paths(second)[1]]
+    assert min(mark1) < right < max(mark1)                 # cut by the right edge of sheet 1
+    assert left < min(mark2) and max(mark2) < right        # whole, inside sheet 2: the 10 mm overlap carries it
+    assert min(mark2) - left == pytest.approx((10 - 4) * pp.MM, abs=1.0)   # 6 mm in from the left edge
+
+
+def test_labels_stay_8mm_from_every_edge(tmp_path):
+    tile_pdf({"raptor": box(0, 0, 390, 300)}, tmp_path / "r.pdf")
+    page = pypdf.PdfReader(tmp_path / "r.pdf").pages[0]
+    boxes = []
+    def visit(text, cm, tm, font, size):
+        if text.strip():
+            boxes.append((tm[4], tm[5], len(text) * size * 0.5))
+    page.extract_text(visitor_text=visit)
+    edge = 8 * 72 / 25.4
+    W, H = float(page.mediabox.width), float(page.mediabox.height)
+    texts = [b for b in boxes if b[2] < 600]
+    assert texts
+    for x, y, _ in texts:
+        assert edge <= x and edge <= y <= H - edge and x <= W - edge
+
+
+def test_one_hundred_mm_outline_measures_283_pt(tmp_path):
+    """The 1:1 claim: a 100 mm outline drawn through the real outline path spans 283.46 pt."""
+    tile_pdf({"ruler": box(10, 10, 110, 40)}, tmp_path / "m.pdf")
+    xs = [x for x, _ in _paths(pypdf.PdfReader(tmp_path / "m.pdf").pages[0])[0]]
+    assert max(xs) - min(xs) == pytest.approx(283.46, abs=0.5)
