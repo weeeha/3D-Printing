@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from shapely.geometry import LineString
 
-from overshoe.base import SLOTS, build_base, build_toe_spacer, rocker_in_pocket
+from overshoe.base import HEEL_ZONE, SLOTS, TOE_ZONE, build_base, build_toe_spacer, rocker_in_pocket
 from overshoe.bolts import bolt_pattern
 from overshoe.outline import (bed_fit, load_outline, load_rocker, mirror,
                               placeholder_outline, pocket_outline)
@@ -68,6 +68,7 @@ def test_countersink_follows_local_footbed(pocket, rocked):
     for x, y in bolt_pattern(pocket):
         local = P.floor + float(np.interp(x, xs, zs))
         assert first_hit_z(rocked, x, y + 4.0) <= local - 0.5   # recessed, never proud
+        assert first_hit_z(rocked, x, y + 7.0) == pytest.approx(local, abs=0.3)   # rim = local footbed
 
 
 def test_four_through_holes(pocket, flat):
@@ -107,10 +108,12 @@ def test_toe_spacer_leaves_at_most_clearance():
     m = to_mesh(spacer)
     assert m.is_watertight
     tip = pk.bounds[0] + P.clearance + (small.bounds[2] - small.bounds[0])   # heel-aligned small toe tip
-    hits, _, _ = m.ray.intersects_location([(tip, 0.0, 5.0)], [(1, 0, 0)])
+    hits, _, _ = m.ray.intersects_location([(tip, 0.0, P.floor + 5.0)], [(1, 0, 0)])
     assert len(hits) >= 1
     assert hits[:, 0].min() - tip <= P.clearance + 0.2
     assert m.bounds[1][0] == pytest.approx(pk.bounds[2], abs=0.3)
+    assert m.bounds[0][2] == pytest.approx(P.floor, abs=0.01)                       # sits on the footbed
+    assert m.bounds[1][2] == pytest.approx(P.floor + P.toe_bumper, abs=0.01)
     assert build_toe_spacer(pk, big) is None
 
 
@@ -133,7 +136,6 @@ def test_real_chelsea_right_base_with_rocker():
     m = to_mesh(build_base(pk, "right", rocker))
     assert m.is_watertight
     fits, angle = bed_fit(pk.buffer(P.wall), P.p1s_bed)
-    print(f"Chelsea base on P1S: fits={fits} angle={angle:.1f}")
     assert fits, f"base does not fit the P1S at {angle:.1f} deg"
 
 
@@ -156,7 +158,7 @@ def test_wall_top_above_local_footbed(pocket, flat):
 
 
 def _wall_h(f):
-    return float(np.interp(f, [0.30, 0.75], [P.heel_cup, P.toe_bumper]))
+    return float(np.interp(f, [HEEL_ZONE, 1 - TOE_ZONE], [P.heel_cup, P.toe_bumper]))
 
 
 def test_slots_midway_between_footbed_and_wall_top():

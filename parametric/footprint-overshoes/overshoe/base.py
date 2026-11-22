@@ -58,7 +58,8 @@ def build_base(pocket: Polygon, side: Side, rocker=None) -> cq.Workplane:
     length = maxx - minx
     x0, x1 = minx - P.wall - 1, maxx + P.wall + 1   # profiles must cover the whole footprint
     knots = [minx + HEEL_ZONE * length, minx + (1 - TOE_ZONE) * length]
-    xs = np.unique(np.concatenate([np.arange(x0, x1, STEP), knots, [x1]]))
+    kinks = [x for x, _ in (rocker or []) if x0 < x < x1]      # rocker kinks stay exact
+    xs = np.unique(np.concatenate([np.arange(x0, x1, STEP), knots, kinks, [x1]]))
     bed = P.floor + _footbed(rocker, xs)
     foot_pts = [(float(x), float(z)) for x, z in zip(xs, bed)]
     floor_solid = _side_prism([(xs[0], -1.0)] + foot_pts + [(xs[-1], -1.0)])
@@ -96,17 +97,18 @@ def build_toe_spacer(pocket: Polygon, shoe: Polygon, rocker=None) -> cq.Workplan
     P.clearance of play. None when the gap is already at most P.clearance."""
     aligned = affinity.translate(shoe, pocket.bounds[0] + P.clearance - shoe.bounds[0], 0)
     tip = aligned.bounds[2]
-    if pocket.bounds[2] - tip <= P.clearance + 0.1:
+    if pocket.bounds[2] - tip <= P.clearance + 1e-6:
         return None
-    region = pocket.intersection(sbox(tip - 0.0, -1e3, 1e3, 1e3)).difference(aligned.buffer(P.clearance))
+    region = pocket.intersection(sbox(tip, -1e3, 1e3, 1e3)).difference(aligned.buffer(P.clearance))
     region = region.buffer(-0.5).buffer(0.5)               # drop sliver edges
     parts = [g for g in getattr(region, "geoms", [region]) if g.area > 20.0]
     if not parts:
         return None
     sx = np.unique(np.append(np.arange(tip, pocket.bounds[2], STEP), pocket.bounds[2]))
-    sx = np.concatenate([[sx[0] - 1], sx, [sx[-1] + 1]])
-    # with a rocker the plug sits on the footbed (z = floor + rocker); without, flat from z 0
-    lo = _footbed(rocker, sx) + (P.floor if rocker else 0.0)
+    kinks = [x for x, _ in (rocker or []) if sx[0] < x < sx[-1]]
+    sx = np.unique(np.concatenate([[sx[0] - 1], sx, kinks, [sx[-1] + 1]]))
+    # the plug sits on the footbed: z = floor + rocker(x), flat at P.floor without a rocker
+    lo = P.floor + _footbed(rocker, sx)
     bottom = [(float(x), float(z)) for x, z in zip(sx, lo)]
     wedge = _side_prism(bottom + [(x, z + P.toe_bumper) for x, z in reversed(bottom)])
     solid = None
