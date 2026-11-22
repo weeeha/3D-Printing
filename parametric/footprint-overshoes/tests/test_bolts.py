@@ -44,7 +44,21 @@ def test_chelsea_bolts_inside_pocket_with_edge_margin():
     assert len(holes) == 4
     for x, y in holes:
         assert pocket.contains(Point(x, y))
-        # centre 8.6 mm from the edge on the real scan (heel pair), i.e. 6.1 mm bolt-disc to edge;
-        # the requested 10 mm centre margin does not hold at the 18% station
-        assert pocket.exterior.distance(Point(x, y)) >= P.bolt / 2 + 6.0
+        assert pocket.exterior.distance(Point(x, y)) >= 10
     assert holes_supported(pocket, holes) == []
+
+
+def test_bolt_pairs_follow_local_midline_on_asymmetric_pocket():
+    from shapely import affinity
+    from shapely.geometry import LineString
+    base = placeholder_outline()
+    minx, _, maxx, _ = base.bounds
+    rear = base.intersection(box(minx - 1, -999, minx + 0.3 * (maxx - minx), 999))
+    front = base.intersection(box(minx + 0.3 * (maxx - minx), -999, maxx + 1, 999))
+    shifted = affinity.translate(rear, 0, 15).union(front).buffer(2).buffer(-2)
+    x = shifted.bounds[0] + 0.18 * (shifted.bounds[2] - shifted.bounds[0])
+    chord = shifted.intersection(LineString([(x, -999), (x, 999)])).bounds
+    mid = (chord[1] + chord[3]) / 2
+    assert abs(mid) > 5  # the shift really moved the midline
+    hl, hr = bolt_pattern(shifted)[:2]
+    assert (hl[1] + hr[1]) / 2 == pytest.approx(mid, abs=0.5)
