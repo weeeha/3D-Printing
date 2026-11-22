@@ -25,7 +25,9 @@ TAB_LEN, TAB_W, PEG_AT = 56.0, 24.0, 48.0      # peg tab: threads through the op
 KEEPER_IN = (P.strap_width + 0.6, 2 * STRAP_T + 0.6)   # 30.6 x 5.4: strap plus its folded tail (two layers) with 0.6 play
 SHOE_FACE = (0.0, 0.0, 1.0)                    # print-frame normal of the face that touches the shoe (the pad's face)
 FOLD = 2 * (P.wall + 3.0)                      # tip peg to mating hole: the loop closes round a 4 mm wall with slack
-TIP_PEG_X = 8.0                                # tip peg centre, from the threading end
+TIP_HOLE_X = 8.0                               # snap hole centre at the tip, from the threading end
+BODY_PEG_X = TIP_HOLE_X + FOLD                 # snap peg on the body, FOLD further on
+FOLD_FACE = (0.0, 0.0, 1.0)                    # the tip folds toward +Z and lands on the body's +Z face, so the body peg stands on +Z
 HOLE_END_MARGIN = 6.0                          # free end to the last hole's edge, at least
 BLOCK_L, BLOCK_WALL_H, BLOCK_FOOT = 40.0, 20.0, 6.0   # slot block: wall section length and height, foot strip
 KEEPER_WALL, KEEPER_H = 2.0, 6.0
@@ -58,16 +60,16 @@ def hole_centres(length: float, count: int = HOLE_COUNT) -> list[tuple[float, fl
 
 
 def _anchored_flat(length: float, width: float, corner: float, pad: tuple[float, float] | None = None) -> cq.Workplane:
-    """Flat tape with a rounded threading end and the fold-back snap: tip peg + mating hole FOLD further on.
+    """Flat tape with a rounded threading end and the fold-back snap: a hole at the tip, a mushroom peg FOLD further on.
 
-    Fold: the end threads out through the slot, folds up (+Z) round the wall, and the tip peg (on +Z) drops into
-    the hole in the body behind it.
+    The tip is plain flat tape (no protrusion), so it threads out through the slot. It folds toward +Z (FOLD_FACE)
+    round the wall and lies on the body's +Z face, where its hole snaps over the body peg.
     """
     body = _box(0, -width / 2, 0, length, width / 2, STRAP_T).edges("|Z and <X").fillet(corner)
     if pad:   # full width, on SHOE_FACE (+Z); pads start past the fillet, so nothing needs clipping
         body = body.union(_box(pad[0], -width / 2, STRAP_T, pad[1], width / 2, STRAP_T + PAD_T))
-    body = _cut_holes(body, [(TIP_PEG_X + FOLD, 0.0)], STRAP_T)
-    return body.union(_peg_at(TIP_PEG_X))
+    body = _cut_holes(body, [(TIP_HOLE_X, 0.0)], STRAP_T)
+    return body.union(_peg_at(BODY_PEG_X))
 
 
 def build_strap(kind: Literal["instep", "heel"], length: float | None = None) -> cq.Workplane:

@@ -6,7 +6,7 @@ from overshoe.base import SLOT_H, SLOT_LEN
 from overshoe.params import P
 from overshoe.straps import (BLOCK_L, FOLD, HOLE_D, KEEPER_IN, PAD_T, PEG_HEAD_D, PEG_HEAD_H,
                              PEG_SHANK_D, PEG_SHANK_H, SHOE_FACE, SLOT_MAX_T, SLOT_MAX_W,
-                             STRAP_T, THREAD_END, TIP_PEG_X, build_coupon, build_keeper,
+                             STRAP_T, THREAD_END, BODY_PEG_X, FOLD_FACE, TIP_HOLE_X, build_coupon, build_keeper,
                              build_peg, build_strap, strap_lengths)
 from tests.helpers import to_mesh
 
@@ -46,30 +46,31 @@ def _holes(mesh, z):
     return [a for a in loops if any(b is not a and b.area > a.area and b.contains(a) for b in loops)]
 
 
-def _threading_body(mesh):
-    """Vertices of the end that threads through the slot, without the tip peg that snaps it shut."""
-    end = mesh.vertices[mesh.vertices[:, 0] < mesh.bounds[0][0] + THREAD_END]
-    return end[np.abs(end[:, 0] - TIP_PEG_X) > PEG_HEAD_D / 2 + 0.1]
-
-
 def _check_anchor(mesh):
-    """Tip peg on the +Z face, its mating hole FOLD away, both inside the threading end, ends fit the slot."""
-    assert SHOE_FACE == (0.0, 0.0, 1.0)
+    """Tip is plain flat tape with a hole; the body peg stands on the face the folded tip lands on, FOLD away."""
+    assert SHOE_FACE == FOLD_FACE == (0.0, 0.0, 1.0)             # tip folds toward +Z, so its hole meets a peg standing on +Z
     x0 = mesh.bounds[0][0]
-    head = mesh.vertices[(mesh.vertices[:, 2] > STRAP_T + PEG_SHANK_H + 0.5) & (mesh.vertices[:, 0] < x0 + THREAD_END)]
-    assert head[:, 2].max() == pytest.approx(PEG_TOTAL, abs=1e-6)     # head stands on +Z, the face that meets the hole after the fold
-    peg_x = (head[:, 0].max() + head[:, 0].min()) / 2
-    assert np.ptp(head[:, 0]) == pytest.approx(PEG_HEAD_D, abs=0.15)
-    near = [h for h in _holes(mesh, STRAP_T / 2) if abs(h.centroid.x - (peg_x + FOLD)) < 3.0]
-    assert len(near) == 1
-    assert near[0].centroid.x - peg_x == pytest.approx(FOLD, abs=0.1)
-    assert near[0].centroid.x - peg_x == pytest.approx(2 * (P.wall + 3.0), abs=0.1)
     yc = (mesh.bounds[0][1] + mesh.bounds[1][1]) / 2
-    assert abs(near[0].centroid.y - yc) < 0.1 and abs((head[:, 1].max() + head[:, 1].min()) / 2 - yc) < 0.1   # on the centre line
-    assert near[0].bounds[2] < x0 + THREAD_END
-    body = _threading_body(mesh)
-    assert body[:, 2].max() <= SLOT_MAX_T
-    assert np.ptp(body[:, 1]) <= SLOT_MAX_W and np.ptp(mesh.vertices[:, 1]) <= SLOT_MAX_W
+    head = mesh.vertices[(mesh.vertices[:, 2] > STRAP_T + PEG_SHANK_H + 0.5) & (mesh.vertices[:, 0] < x0 + THREAD_END)]
+    assert head[:, 2].max() == pytest.approx(PEG_TOTAL, abs=1e-6)     # head stands on +Z
+    assert np.ptp(head[:, 0]) == pytest.approx(PEG_HEAD_D, abs=0.15)
+    peg_x = (head[:, 0].max() + head[:, 0].min()) / 2
+    near = [h for h in _holes(mesh, STRAP_T / 2) if h.centroid.x < peg_x]
+    assert len(near) == 1
+    tip = near[0]
+    assert peg_x - tip.centroid.x == pytest.approx(FOLD, abs=0.5)
+    assert peg_x - tip.centroid.x == pytest.approx(2 * (P.wall + 3.0), abs=0.5)
+    assert tip.centroid.x - x0 == pytest.approx(TIP_HOLE_X, abs=0.1) and peg_x - x0 == pytest.approx(BODY_PEG_X, abs=0.1)
+    assert abs(tip.centroid.y - yc) < 0.1 and abs((head[:, 1].max() + head[:, 1].min()) / 2 - yc) < 0.1
+    # threading envelope: tip to the start of the body peg's clearance, nothing taller than the slot allows
+    env_end = peg_x - PEG_HEAD_D / 2 - 0.1
+    assert env_end > TIP_HOLE_X + HOLE_D                           # the envelope covers the tip and its hole
+    for x in np.linspace(x0 + 0.5, env_end, 15):                   # cross-sections, since flat faces have few vertices
+        sec = mesh.section(plane_origin=[x, 0, 0], plane_normal=[1, 0, 0])
+        zmax = sec.vertices[:, 2].max()
+        assert zmax <= SLOT_H - 0.4 + 1e-6
+        assert zmax == pytest.approx(STRAP_T, abs=1e-6)            # no feature taller than the tape
+    assert np.ptp(mesh.vertices[:, 1]) <= SLOT_MAX_W
 
 
 def test_lengths():
