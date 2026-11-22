@@ -42,7 +42,13 @@ function reset(t, grams, kind) {
 }
 
 /** `recentSince` (ISO time) adds `recentGrams`: grams printed from each spool since then. */
-export function computeLevels(events, spools, { recentSince = null } = {}) {
+export function computeLevels(events, spools, options = {}) {
+  return foldLedger(events, spools, options).levels;
+}
+
+/** Levels, plus the print grams that landed on a slot with no spool assigned. */
+export function foldLedger(events, spools, { recentSince = null } = {}) {
+  const uncharged = [];
   const shelf = new Map(spools.map((s) => [s.id, s]));
   const tracks = new Map();
   const slots = new Map();
@@ -113,7 +119,10 @@ export function computeLevels(events, spools, { recentSince = null } = {}) {
         const share = e.outcome === "finished" ? 1 : (e.progress ?? 100) / 100;
         for (const [slot, grams] of Object.entries(e.grams ?? {})) {
           const owner = tracks.get(slots.get(slot));
-          if (!owner) continue;
+          if (!owner) {
+            uncharged.push({ slot, grams: round1(grams * share), started: e.started ?? e.at, at: e.at });
+            continue;
+          }
           owner.charged += grams * share;
           owner.sincePrints += 1;
           if (recentSince && sortKey(e) >= recentSince) owner.recentGrams += grams * share;
@@ -132,7 +141,7 @@ export function computeLevels(events, spools, { recentSince = null } = {}) {
     }
   }
 
-  return [...tracks.values()].map((t) => {
+  const levels = [...tracks.values()].map((t) => {
     const grams = t.base === null ? null : round1(Math.max(0, t.base - t.charged));
     const exact = (t.baseKind === "weigh" || t.baseKind === "empty") && !t.partialPrint && !t.tareEstimated;
     return {
@@ -152,6 +161,7 @@ export function computeLevels(events, spools, { recentSince = null } = {}) {
       recentGrams: round1(t.recentGrams),
     };
   });
+  return { levels, uncharged };
 }
 
 /** Shelf spools nobody has opened yet, as a count per product line and colour. */

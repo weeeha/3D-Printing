@@ -8,6 +8,7 @@ import { parseSliceInfo } from "../../../catalog/scripts/slice-lib.mjs";
 import { appendEvent, nextTrackId, readEvents } from "./ledger.mjs";
 import { computeLevels, unopenedCounts, statedNetGrams, LOW_GRAMS } from "./levels.mjs";
 import { need } from "./need.mjs";
+import { findGaps } from "./gaps.mjs";
 import { writeSnapshot } from "./snapshot.mjs";
 
 export const USAGE = `usage: levels <command>
@@ -172,6 +173,14 @@ export function run(argv, { dir, spools, now = new Date().toISOString(), env = p
         }
         write({ type: "print", started: now, outcome: progress >= 100 ? "finished" : "cancelled", progress, grams, countedBy: "manual" });
         out.push(`logged ${Object.values(grams).reduce((a, b) => a + b, 0).toFixed(1)} g`);
+        break;
+      }
+      case "gaps": {
+        const gaps = findGaps(events);
+        for (const g of gaps) {
+          out.push([g.kind.padEnd(15), (g.slot ?? "").padEnd(4), g.from, g.to ? `to ${g.to}` : "", g.detail].join("  "));
+        }
+        if (gaps.length === 0) out.push("nothing missed");
         break;
       }
       default:
