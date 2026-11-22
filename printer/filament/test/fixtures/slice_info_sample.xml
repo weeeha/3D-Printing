@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <header>
+    <header_item key="X-BBL-Client-Type" value="slicer"/>
+  </header>
+  <plate>
+    <metadata key="index" value="1"/>
+    <metadata key="prediction" value="9120"/>
+    <metadata key="weight" value="262.40"/>
+    <filament id="1" tray_info_idx="GFA00" type="PLA" color="#FFFFFF" used_m="81.20" used_g="242.10" group_id="0" nozzle_diameter="0.40" volume_type="Standard" used_for_object="true" used_for_support="false"/>
+    <filament id="2" tray_info_idx="GFA00" type="PLA" color="#000000" used_m="4.10" used_g="12.30" group_id="0" nozzle_diameter="0.40" volume_type="Standard" used_for_object="true" used_for_support="false"/>
+    <filament id="3" tray_info_idx="GFA00" type="PLA" color="#F4EE2A" used_m="2.65" used_g="8.00" group_id="0" nozzle_diameter="0.40" volume_type="Standard" used_for_object="true" used_for_support="false"/>
+  </plate>
+</config>

@@ -41,7 +41,8 @@ function reset(t, grams, kind) {
   t.partialPrint = false;
 }
 
-export function computeLevels(events, spools) {
+/** `recentSince` (ISO time) adds `recentGrams`: grams printed from each spool since then. */
+export function computeLevels(events, spools, { recentSince = null } = {}) {
   const shelf = new Map(spools.map((s) => [s.id, s]));
   const tracks = new Map();
   const slots = new Map();
@@ -72,7 +73,7 @@ export function computeLevels(events, spools) {
           trackId: e.trackId, shelfId: e.shelfId, spool, stated,
           trayUuid: e.trayUuid ?? null, slot: null, lastWeighed: null, startGrams: null,
           base: unknown ? null : stated, baseKind: unknown ? "unknown" : "stated",
-          charged: 0, sincePrints: 0, partialPrint: false,
+          charged: 0, sincePrints: 0, partialPrint: false, tareEstimated: false, recentGrams: 0,
         });
         break;
       }
@@ -85,6 +86,7 @@ export function computeLevels(events, spools) {
       case "weigh":
         if (t) {
           reset(t, e.gross - (e.tare ?? 0), "weigh");
+          t.tareEstimated = Boolean(e.tareEstimated);
           t.lastWeighed = e.at;
         }
         break;
@@ -114,6 +116,7 @@ export function computeLevels(events, spools) {
           if (!owner) continue;
           owner.charged += grams * share;
           owner.sincePrints += 1;
+          if (recentSince && sortKey(e) >= recentSince) owner.recentGrams += grams * share;
           if (share < 1) owner.partialPrint = true;
         }
         break;
@@ -131,7 +134,7 @@ export function computeLevels(events, spools) {
 
   return [...tracks.values()].map((t) => {
     const grams = t.base === null ? null : round1(Math.max(0, t.base - t.charged));
-    const exact = (t.baseKind === "weigh" || t.baseKind === "empty") && !t.partialPrint;
+    const exact = (t.baseKind === "weigh" || t.baseKind === "empty") && !t.partialPrint && !t.tareEstimated;
     return {
       trackId: t.trackId,
       shelfId: t.shelfId,
@@ -146,6 +149,7 @@ export function computeLevels(events, spools) {
       lastWeighed: t.lastWeighed,
       sincePrints: t.sincePrints,
       startGrams: t.startGrams,
+      recentGrams: round1(t.recentGrams),
     };
   });
 }
