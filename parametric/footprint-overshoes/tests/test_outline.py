@@ -108,5 +108,14 @@ def test_load_chelsea_outline_and_rocker():
     # toe at +X: the toe half is the wider one
     assert p.intersection(box(0, -100, 200, 100)).area > p.intersection(box(-200, -100, 0, 100)).area
     rocker = load_rocker(CHELSEA)
-    assert rocker is not None and len(rocker) == 29 and rocker[0] == (-144.0, 9.3)
+    assert rocker is not None and len(rocker) == 29 and rocker[0][1] == 9.3
     assert load_rocker(FIXTURE_ASYM) is None
+
+
+def test_rocker_shares_outline_frame():
+    p, rocker = load_outline(CHELSEA), load_rocker(CHELSEA)
+    minx, _, maxx, _ = p.bounds
+    xs = [x for x, _ in rocker]
+    low_x = min(rocker, key=lambda r: r[1])[0]
+    assert minx < low_x < maxx
+    assert abs(xs[0] - minx) < 15 and abs(xs[-1] - maxx) < 15

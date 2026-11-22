@@ -39,24 +39,35 @@ def _as_polygon(geom) -> Polygon:
     return Polygon(geom.exterior.coords)
 
 
-def load_outline(path: Path) -> Polygon:
-    """Read {"points": [[x, y], ...], "source": str}; smooth and recentre."""
+def _load_frame(path: Path) -> tuple[dict, Polygon, float, float]:
+    """Parse the JSON and return (data, smoothed polygon in file frame, dx, dy).
+
+    (dx, dy) is the translation that puts the polygon's bbox centre at the origin.
+    load_outline and load_rocker both use it, so they stay in one frame.
+    """
     data = json.loads(Path(path).read_text())
     poly = Polygon(data["points"])
     if not poly.is_valid:
         poly = poly.buffer(0)
     poly = _as_polygon(poly.buffer(SMOOTH).buffer(-SMOOTH))
-    return orient(_recentre(poly), 1.0)
+    minx, miny, maxx, maxy = poly.bounds
+    return data, poly, -(minx + maxx) / 2, -(miny + maxy) / 2
+
+
+def load_outline(path: Path) -> Polygon:
+    """Read {"points": [[x, y], ...], "source": str}; smooth and recentre."""
+    _, poly, dx, dy = _load_frame(path)
+    return orient(affinity.translate(poly, dx, dy), 1.0)
 
 
 def load_rocker(path: Path) -> list[tuple[float, float]] | None:
-    """The scan's sole profile as (x, min z) pairs, or None when the JSON has none.
+    """The scan's sole profile as (x, min z) pairs in the load_outline frame, or None.
 
-    x is in the scan's own frame (mesh centred), not the outline's bbox-centred frame.
+    x is shifted by the same translation load_outline applies, so x=0 matches.
     """
-    data = json.loads(Path(path).read_text())
+    data, _, dx, _ = _load_frame(path)
     prof = data.get("rocker_profile_x_zmin")
-    return None if prof is None else [(float(x), float(z)) for x, z in prof]
+    return None if prof is None else [(float(x) + dx, float(z)) for x, z in prof]
 
 
 def outline_from_mesh(mesh_path: Path, zmax: float = P.heel_cup) -> Polygon:
