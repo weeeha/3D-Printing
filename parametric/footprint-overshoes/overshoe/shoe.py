@@ -125,22 +125,19 @@ def union_occupancy(shoes: list[Shoe]) -> tuple[np.ndarray, tuple[float, float, 
 
 
 def lower_envelope_rocker(shoes: list[Shoe]) -> list[tuple[float, float]]:
-    """Pointwise minimum of the shoes' rockers after heel alignment, shifted so its minimum
-    is 0. Shoes without a rocker (the placeholder) are skipped. One shoe: its own rocker."""
+    """Pointwise minimum of the shoes' rockers, x in the union_occupancy frame (every rocker
+    moved by its shoe's heel_shift, also when only one shoe has one), z re-zeroed to min 0.
+
+    Each curve is held flat beyond its own x-range, so the result covers the union of the
+    ranges. Shoes without a rocker (the placeholder) are skipped; none at all raises."""
     shifts = heel_shift(shoes)
-    curves = [(np.array(s.rocker, float) + (dx, 0.0)) for s, dx in zip(shoes, shifts) if s.rocker]
+    curves = [np.array(s.rocker, float) + (dx, 0.0) for s, dx in zip(shoes, shifts) if s.rocker]
     if not curves:
         raise ValueError("none of the shoes has a rocker profile")
-    if len(curves) == 1:
-        only = next(s for s in shoes if s.rocker)
-        return list(only.rocker)
     xs = np.unique(np.concatenate([c[:, 0] for c in curves]))
-    env = []
-    for x in xs:
-        zs = [np.interp(x, c[:, 0], c[:, 1]) for c in curves if c[0, 0] - 1e-9 <= x <= c[-1, 0] + 1e-9]
-        env.append(min(zs))
-    base = min(env)
-    return [(float(x), float(z - base)) for x, z in zip(xs, env)]
+    env = np.min([np.interp(xs, c[:, 0], c[:, 1]) for c in curves], axis=0)
+    env = env - env.min()
+    return [(float(x), float(z)) for x, z in zip(xs, env)]
 
 
 def section(shoe: Shoe, z: float, z_to: float | None = None) -> Polygon:

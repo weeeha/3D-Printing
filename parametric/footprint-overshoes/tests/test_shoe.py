@@ -98,3 +98,32 @@ def test_placeholder_shoe_flagged():
     assert p.occ.any()
     ex, ey, ez = _extent(p)
     assert abs(ex - 305) <= 3 and abs(ey - 112) <= 3 and ez >= 65
+
+
+def test_envelope_is_in_union_frame_for_chelsea_plus_placeholder():
+    c = load_shoe("vessi-chelsea-10", pitch=1.0)
+    p = placeholder_shoe(pitch=1.0)
+    shift = heel_shift([c, p])[0]
+    assert abs(shift) > 1.0  # the shift matters in this pair
+    env = lower_envelope_rocker([c, p])
+    xs = [x for x, _ in env]
+    assert min(xs) == pytest.approx(min(x for x, _ in c.rocker) + shift, abs=0.01)
+    assert max(xs) == pytest.approx(max(x for x, _ in c.rocker) + shift, abs=0.01)
+    assert min(z for _, z in env) == 0.0
+    occ, origin = union_occupancy([c, p])
+    ucols = np.nonzero(occ.any(axis=(1, 2)))[0]
+    x_lo, x_hi = origin[0] + ucols.min() * 1.0, origin[0] + ucols.max() * 1.0
+    flat = [x for x, z in env if z < 0.5]
+    assert flat and all(x_lo <= x <= x_hi for x in flat)
+
+
+def test_envelope_covers_union_of_partly_overlapping_ranges():
+    occ = np.ones((2, 2, 2), bool)
+    a = _shoe("a", occ, rocker=[(0.0, 0.0), (20.0, 6.0)])
+    b = _shoe("b", occ, rocker=[(10.0, 2.0), (30.0, 5.0)])
+    env = dict(lower_envelope_rocker([a, b]))
+    assert sorted(env) == [0.0, 10.0, 20.0, 30.0]
+    assert env[0.0] == pytest.approx(0.0)    # b held flat at 2 left of its range, a is 0
+    assert env[10.0] == pytest.approx(2.0)   # a gives 3, b gives 2
+    assert env[20.0] == pytest.approx(3.5)   # a gives 6, b gives 3.5
+    assert env[30.0] == pytest.approx(5.0)   # a held flat at 6, b gives 5

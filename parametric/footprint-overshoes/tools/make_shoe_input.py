@@ -50,10 +50,11 @@ def fill_slab(g: np.ndarray, ref_area: int) -> np.ndarray:
     section (ref_area, once that was a real section), widen r in steps of 2 up to MAX_CLOSE."""
     padded = np.pad(g, MAX_CLOSE + 1)
     best = None
+    # wide closings only run on scan holes (slab area under GAP_RATIO of the last good one); slab_grid logs them
     for r in range(CLOSE_ITERS, MAX_CLOSE + 1, 2):
         grown = ndimage.binary_dilation(padded, iterations=r)
         filled = ndimage.binary_erosion(ndimage.binary_fill_holes(grown), iterations=r)
-        filled = filled[MAX_CLOSE + 1:-(MAX_CLOSE + 1), MAX_CLOSE + 1:-(MAX_CLOSE + 1)] if MAX_CLOSE + 1 else filled
+        filled = filled[MAX_CLOSE + 1:-(MAX_CLOSE + 1), MAX_CLOSE + 1:-(MAX_CLOSE + 1)]
         if best is None or filled.sum() > best.sum():
             best = filled
         if ref_area < REAL_SECTION or filled.sum() >= GAP_RATIO * ref_area:
