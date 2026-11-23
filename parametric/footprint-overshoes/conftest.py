@@ -9,3 +9,7 @@ if str(HERE) not in sys.path:
 from overshoe._paths import add_cad_skill  # noqa: E402
 
 add_cad_skill()
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "slow: pitch-1 builds (still part of the full suite)")
