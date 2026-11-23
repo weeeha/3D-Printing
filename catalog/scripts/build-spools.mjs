@@ -9,10 +9,13 @@
  * adhesive glue. Printers, hotends, accessories and spares live in
  * printer/inventory.md instead.
  */
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { lookupColour } from "../src/lib/colours.mjs";
+import { buildLevelsPayload } from "./levels-payload.mjs";
+import { need } from "../../printer/filament/src/need.mjs";
+import { ledgerDir } from "../../printer/filament/src/ledger.mjs";
 
 const slug = (s) =>
   String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -158,4 +161,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   mkdirSync(dirname(dest), { recursive: true });
   writeFileSync(dest, JSON.stringify(spools, null, 2));
   console.log(`Wrote ${spools.length} spools to ${dest}`);
+
+  // Grams left come from the filament tracker's local ledger. The page fetches
+  // this at runtime, so a build without a ledger (Vercel) just shows manual status.
+  const levelsOut = resolve(here, "../public/levels.json");
+  const snapshotPath = resolve(ledgerDir(), "levels.json");
+  if (existsSync(snapshotPath)) {
+    const snapshot = JSON.parse(readFileSync(snapshotPath, "utf8"));
+    const models = JSON.parse(readFileSync(resolve(here, "../src/data/models.json"), "utf8"));
+    writeFileSync(levelsOut, JSON.stringify(buildLevelsPayload(snapshot, models, need)));
+    console.log(`Wrote levels for ${snapshot.levels.length} tracked spools to ${levelsOut}`);
+  } else {
+    rmSync(levelsOut, { force: true });
+    console.log(`No filament ledger at ${snapshotPath}: the shelf shows manual status only`);
+  }
 }

@@ -10,6 +10,7 @@ import {
 } from "@/lib/models";
 import { filamentPrice, formatCad, sliceCost } from "@/lib/model-cost";
 import { costCad } from "@/lib/prices";
+import { needText, useLevels } from "@/lib/levels";
 
 /** A file from disk: measured once the viewer loads it, or failed with the reason. */
 export type Dropped = { name: string; bytes: number; measure: Measure | null; failed: boolean };
@@ -86,6 +87,46 @@ function Actions({ record }: { record: ModelRecord }) {
 const printerName = (s: string) => s.replace(/^Bambu Lab /, "").replace(/ (\d\.\d) nozzle$/, " · $1 mm nozzle");
 const processName = (s: string) => s.replace(/ @BBL.*$/, "");
 
+/**
+ * Whether the shelf has enough of each filament, from the filament tracker.
+ * Shows nothing when this build has no ledger, so a deployed page reads as before.
+ */
+function OnTheShelf({ record, slice }: { record: ModelRecord; slice: Sliced }) {
+  const payload = useLevels();
+  const rows = payload?.needs[record.name];
+  if (!rows) return null;
+  const bySlot = new Map(slice.filaments.map((f) => [f.slot, f]));
+  return (
+    <Section>
+      <p className="m-0 text-[12px] font-semibold">Enough on the shelf?</p>
+      <ul className="m-0 p-0 list-none flex flex-col gap-1.5 text-[12px]">
+        {rows.map((r) => {
+          const f = bySlot.get(r.slot);
+          const short = r.verdict === "short" || r.verdict === "no-match";
+          return (
+            <li key={r.slot} className="grid grid-cols-[12px_minmax(0,1fr)] items-start gap-x-2.5">
+              <span
+                aria-hidden
+                className={`mt-0.5 w-3 h-3 border ${f?.hex ? "border-[var(--rule)]" : "border-dashed border-[var(--muted)]"}`}
+                style={f?.hex ? { background: f.hex } : undefined}
+              />
+              <span className="flex flex-col">
+                <span>{f?.line ?? f?.type}{r.match === "any" && ", any colour"}</span>
+                <span className={short ? "text-[var(--warn)]" : "text-[var(--muted)]"}>
+                  {needText(r, f?.type ?? "")}
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="m-0 text-[12px] leading-relaxed text-[var(--muted)]">
+        Grams left from the filament tracker, {new Date(payload.generatedAt).toLocaleString()}.
+      </p>
+    </Section>
+  );
+}
+
 function SlicedPanel({ record, slice }: { record: ModelRecord; slice: Sliced }) {
   const fromFile = record.settingsSource === "file";
   const cost = sliceCost(slice);
@@ -131,6 +172,7 @@ function SlicedPanel({ record, slice }: { record: ModelRecord; slice: Sliced }) 
             : <Note key={f.line}>No {f.line} bought yet, so the {f.type} median stands in: {formatCad(price.perKg)}/kg over {price.spools} spools.</Note>;
         })}
       </Section>
+      <OnTheShelf record={record} slice={slice} />
       <SizeAndFit size={record.size} footprints={slice.plate} tone="accent" />
       <Section label="Sliced with">
         <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[12px]">

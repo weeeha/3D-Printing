@@ -64,6 +64,15 @@ describe("need", () => {
     expect(rows[0].spool.trackId).toBe("fil-0002");
   });
 
+  it("matches a filament with no colour to any spool of that material", () => {
+    const [row] = need([{ slot: 1, type: "PLA", hex: null, grams: 35 }], [
+      level({ material: "PETG", grams: 900 }),
+      level({ trackId: "fil-0002", hex: "#792B36", grams: 400 }),
+    ]);
+    expect(row).toMatchObject({ match: "any", verdict: "enough" });
+    expect(row.spool.trackId).toBe("fil-0002");
+  });
+
   it("counts an unopened spool of the right colour as enough", () => {
     const [row] = need(white250, [], [{ material: "PLA", hex: "#FFFFFF", line: "PLA Basic", colour: "White", gramsEach: 1000, count: 2 }]);
     expect(row).toMatchObject({ match: "exact", verdict: "enough", from: "unopened" });

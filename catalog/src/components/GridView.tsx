@@ -3,6 +3,7 @@
 import type { Spool } from "@/lib/spools";
 import type { Status } from "@/lib/status";
 import { STATUS_LABEL } from "@/lib/status";
+import { fractionLeft, gramsSentence, type Level } from "@/lib/levels";
 import { SpoolSvg } from "./Spool";
 
 const STATUS_STYLE: Record<Status, string> = {
@@ -18,11 +19,12 @@ function price(p: number | null): string {
 import type { Section } from "./RackView";
 
 export function GridView({
-  sections, status, onToggle,
+  sections, status, onToggle, levels,
 }: {
   sections: Section[];
   status: Record<string, Status>;
   onToggle: (id: string) => void;
+  levels: Map<string, Level>;
 }) {
   const total = sections.reduce((t, s) => t + s.spools.length, 0);
   if (total === 0) {
@@ -51,11 +53,15 @@ export function GridView({
                           grid-cols-[repeat(auto-fill,minmax(210px,1fr))]">
             {section.spools.map((s) => {
         const st = status[s.id] ?? "have";
+        const level = levels.get(s.id);
         return (
           <div key={s.id} className="bg-[var(--surface)] p-3 flex gap-3 items-start">
-            <SpoolSvg spool={s} status={st} size={44} onClick={() => onToggle(s.id)} />
+            <SpoolSvg spool={s} status={st} size={44} onClick={() => onToggle(s.id)}
+              fraction={fractionLeft(level, s.weightKg)}
+              levelText={level ? gramsSentence(level) : undefined} />
             <div className="min-w-0 flex flex-col gap-0.5">
               <span className="text-[12px] leading-tight break-words">{s.colourName}</span>
+              {level && <span className="text-[12px] tabular-nums">{gramsSentence(level)}</span>}
               <span className="text-[10.5px] text-[var(--muted)]">{s.productLine}</span>
               <span className="text-[10.5px] text-[var(--muted)]">
                 {s.colourCode || s.brand} · {s.material} · {s.weightKg} kg

@@ -25,16 +25,26 @@ const SPECKLES: [number, number, number][] = [
   [32, 64, 1.2], [50, 24, 1.0], [56, 72, 1.3],
 ];
 
+/** Coil radius from the hub (16) to a full spool (44). */
+const HUB_R = 16;
+const FULL_R = 44;
+
 export function SpoolSvg({
   spool,
   status,
   size = 64,
   onClick,
+  fraction = null,
+  levelText,
 }: {
   spool: Spool;
   status: Status;
   size?: number;
   onClick?: () => void;
+  /** Share of the spool left, from the filament tracker; null draws the manual status. */
+  fraction?: number | null;
+  /** Grams left in words, added to the accessible name. */
+  levelText?: string;
 }) {
   const uid = spool.id.replace(/[^a-zA-Z0-9-]/g, "");
   const gradId = `g-${uid}`;
@@ -43,7 +53,12 @@ export function SpoolSvg({
   const shadeId = `shade-${uid}`;
   const { finish, hex, hex2 } = spool;
 
-  const label = `${spool.colourName}, ${spool.productLine}, ${STATUS_LABEL[status]}`;
+  const label = [spool.colourName, spool.productLine, STATUS_LABEL[status], levelText].filter(Boolean).join(", ");
+  // With a measured level the coil itself shrinks toward the hub; the half-coil
+  // "low" drawing is only for spools the tracker has no grams for.
+  const measured = fraction !== null;
+  const coilR = measured ? HUB_R + (FULL_R - HUB_R) * fraction : FULL_R;
+  const halfCoil = !measured && status === "low";
 
   const activate = () => onClick?.();
   const onKey = (e: React.KeyboardEvent) => {
@@ -137,7 +152,7 @@ export function SpoolSvg({
           <stop offset="82%" stopColor="#000" stopOpacity="0" />
           <stop offset="100%" stopColor="#000" stopOpacity="0.34" />
         </radialGradient>
-        {status === "low" && (
+        {halfCoil && (
           <clipPath id={clipId}>
             <rect x="0" y="50" width="100" height="50" />
           </clipPath>
@@ -149,14 +164,14 @@ export function SpoolSvg({
       <circle cx="50" cy="50" r="48" fill="none" stroke="#12140F" strokeWidth="1.5" />
 
       {/* A part-used spool shows coil only in the lower half of the flange */}
-      <g clipPath={status === "low" ? `url(#${clipId})` : undefined}
-         opacity={status === "low" ? 0.85 : 1}>
-        <circle cx="50" cy="50" r="44" fill={coilFill} opacity={coilOpacity} />
+      <g clipPath={halfCoil ? `url(#${clipId})` : undefined}
+         opacity={halfCoil ? 0.85 : 1}>
+        <circle cx="50" cy="50" r={coilR} fill={coilFill} opacity={coilOpacity} />
 
         {/* Winding texture: closely spaced turns, alternating light and dark,
             so the coil reads as wound filament rather than a flat disc. */}
         <g fill="none" strokeWidth="0.9">
-          {WINDINGS.map((r, i) => (
+          {WINDINGS.filter((r) => r < coilR).map((r, i) => (
             <circle
               key={r}
               cx="50" cy="50" r={r}
@@ -166,9 +181,9 @@ export function SpoolSvg({
         </g>
 
         {/* Depth: darker toward the outer edge and into the hub well */}
-        <circle cx="50" cy="50" r="44" fill={`url(#${shadeId})`} />
+        <circle cx="50" cy="50" r={coilR} fill={`url(#${shadeId})`} />
 
-        {(finish === "sparkle" || finish === "marble") && (
+        {(finish === "sparkle" || finish === "marble") && coilR > 30 && (
           <g fill="#FFFFFF" opacity="0.75">
             {SPECKLES.map(([cx, cy, r]) => (
               <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />

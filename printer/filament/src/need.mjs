@@ -15,7 +15,12 @@ const round1 = (g) => Math.round(g * 10) / 10;
 function candidates(filament, levels, unopened) {
   const out = [];
   const consider = (spool, grams, loaded, from) => {
-    if (!sameMaterial(spool.material, filament.type) || !spool.hex) return;
+    if (!sameMaterial(spool.material, filament.type)) return;
+    if (!filament.hex) {
+      out.push({ spool, grams, loaded, from, match: "any" });
+      return;
+    }
+    if (!spool.hex) return;
     const d = deltaE(filament.hex, spool.hex);
     if (d >= CLOSE_DE) return;
     out.push({ spool, grams, loaded, from, match: d < EXACT_DE ? "exact" : "close" });
@@ -25,11 +30,13 @@ function candidates(filament, levels, unopened) {
   return out;
 }
 
-const enough = (c, grams) => c.match === "exact" && c.grams !== null && c.grams >= grams;
+/** "any" is a filament the file gave no colour, so any spool of the material will do. */
+const certain = (c) => c.match === "exact" || c.match === "any";
+const enough = (c, grams) => certain(c) && c.grams !== null && c.grams >= grams;
 
-/** Best first: exact colour, has enough, loaded, most grams. */
+/** Best first: certain colour, has enough, loaded, most grams. */
 function rank(list, grams) {
-  const key = (c) => [c.match === "exact" ? 0 : 1, enough(c, grams) ? 0 : 1, c.loaded ? 0 : 1, -(c.grams ?? -1)];
+  const key = (c) => [certain(c) ? 0 : 1, enough(c, grams) ? 0 : 1, c.loaded ? 0 : 1, -(c.grams ?? -1)];
   return [...list].sort((a, b) => {
     const ka = key(a);
     const kb = key(b);
@@ -46,7 +53,7 @@ export function need(filaments, levels, unopened = []) {
     }
     let verdict = "unknown";
     let shortBy = null;
-    if (best.match === "exact" && best.grams !== null) {
+    if (certain(best) && best.grams !== null) {
       verdict = best.grams >= filament.grams ? "enough" : "short";
       if (verdict === "short") shortBy = round1(filament.grams - best.grams);
     }
