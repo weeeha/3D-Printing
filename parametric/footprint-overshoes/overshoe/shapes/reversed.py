@@ -1,4 +1,4 @@
-"""Reversed-steps stamp: the print of a shoe walking the other way.
+"""Reversed-steps track: the print of a shoe walking the other way.
 
 The right foot carries the LEFT sole turned 180 degrees (toe at -X, arch on +Y);
 the left foot carries the RIGHT sole turned 180 degrees (toe at -X, arch on -Y).
@@ -13,8 +13,7 @@ from shapely.geometry import LineString, MultiPolygon, Polygon
 from shapely.ops import unary_union
 
 from ..outline import Side, mirror, turn_180
-from ..params import P
-from ..stamp import StampShape
+from ..track import TrackShape
 
 INSET = 2.0        # mm, relief is the sole body inset by this
 LUG = 4.0          # mm, lug width and depth
@@ -62,21 +61,21 @@ def _chevron_grooves(body: Polygon) -> MultiPolygon:
     return _multi(grooves)
 
 
-def reversed_stamp(sole_right: Polygon, side: Side, lugs: list[Polygon] | None = None, *,
-                   pocket: Polygon) -> StampShape:
+def reversed_track(sole_right: Polygon, side: Side, lugs: list[Polygon] | None = None, *,
+                   sole_outer: Polygon) -> TrackShape:
     """Relief = the sole inset 2 mm; tread = generated chevron grooves, or `lugs` when given.
 
-    `lugs` are ground-contact polygons already in the stamp's own frame (turned sole, toe at -X);
+    `lugs` are ground-contact polygons already in the track's own frame (turned sole, toe at -X);
     the grooves are everything else in the body.
-    `pocket` (keyword-only, in this stamp's own frame: pass the mirrored pocket for a left stamp)
-    clips the body to the base outline: a turned sole puts its wide toe over the narrow heel end
-    of the pocket, so about 1.5% of a Chelsea sole would otherwise pass the outline.
+    `sole_outer` (keyword-only, in this track's own frame: the galosh outer footprint, mirrored for
+    a left galosh) clips the body: a turned sole puts its wide toe over the narrow heel end,
+    so about 1.5% of a Chelsea sole would otherwise pass the outline.
     """
     sole = turn_180(mirror(sole_right)) if side == "right" else turn_180(sole_right)
     minx, miny, maxx, maxy = sole.bounds
     sole = affinity.translate(sole, -(minx + maxx) / 2, -(miny + maxy) / 2)   # bbox-centred like every outline
     body = sole.buffer(-INSET, join_style=1)
-    limit = pocket.buffer(P.wall, join_style=1).buffer(-0.01)
+    limit = sole_outer.buffer(-0.01)
     if not limit.contains(body):          # leave the outline's vertices alone when nothing needs clipping
         body = body.intersection(limit)
     if not isinstance(body, Polygon):
@@ -88,5 +87,9 @@ def reversed_stamp(sole_right: Polygon, side: Side, lugs: list[Polygon] | None =
         grooves = _chevron_grooves(body)
     else:
         grooves = _multi(body.difference(unary_union(lugs)))
-    return StampShape("reversed", side, MultiPolygon([body]), MultiPolygon(), 0.0,
+    return TrackShape("reversed", side, MultiPolygon([body]), MultiPolygon(), 0.0,
                       lug_depth=4.0, grooves=grooves)
+
+
+def reversed_stamp(sole_right, side, lugs=None, *, pocket):    # v1 alias, removed in Task 5
+    return reversed_track(sole_right, side, lugs, sole_outer=pocket.buffer(4.0, join_style=1))

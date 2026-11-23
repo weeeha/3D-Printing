@@ -2,7 +2,7 @@ from shapely.geometry import MultiPolygon, box
 from shapely.ops import unary_union
 
 from overshoe.rules import rule_report
-from overshoe.stamp import StampShape
+from overshoe.track import TrackShape
 
 BASE = box(-150, -60, 150, 60)
 
@@ -10,7 +10,7 @@ BASE = box(-150, -60, 150, 60)
 def shape(relief, claws=None, may_overhang=0.0):
     u = unary_union(relief)
     polys = u.geoms if hasattr(u, "geoms") else [u]
-    return StampShape("t", "right", MultiPolygon(list(polys)),
+    return TrackShape("t", "right", MultiPolygon(list(polys)),
                       claws if claws is not None else MultiPolygon(), may_overhang)
 
 

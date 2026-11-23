@@ -7,11 +7,9 @@ from shapely.ops import unary_union
 from overshoe.outline import load_outline, mirror, pocket_outline, turn_180
 from overshoe.params import P
 from overshoe.rules import rule_report
-from overshoe.shapes.reversed import reversed_stamp
-from overshoe.stamp import build_stamp
-from overshoe.bolts import bolt_pattern, holes_supported
-from overshoe.stamp import carrier_outline
-from tests.helpers import arch_side, to_mesh, toe_direction
+from overshoe.shapes.reversed import reversed_track
+from overshoe.track import build_track
+from tests.helpers import arch_side, toe_direction
 
 BIG = box(-500, -500, 500, 500)        # a pocket that clips nothing
 HERE = Path(__file__).parent
@@ -38,7 +36,7 @@ def test_helpers_read_the_inputs():
 
 @pytest.mark.parametrize("sole", [ASYM_RIGHT, CHELSEA], ids=["fixture", "chelsea"])
 def test_reversed_right_carries_left_sole_turned(sole):
-    s = reversed_stamp(sole, "right", pocket=BIG)
+    s = reversed_track(sole, "right", sole_outer=BIG)
     assert toe_direction(s.relief) == -1
     assert arch_side(s.relief) == +1
     # it IS the left sole turned: same shape as turn_180(mirror(sole)) inset 2 mm
@@ -53,19 +51,19 @@ def test_reversed_right_carries_left_sole_turned(sole):
 
 @pytest.mark.parametrize("sole", [ASYM_RIGHT, CHELSEA], ids=["fixture", "chelsea"])
 def test_reversed_left_is_turned_right_sole(sole):
-    s = reversed_stamp(sole, "left", pocket=BIG)
+    s = reversed_track(sole, "left", sole_outer=BIG)
     assert toe_direction(s.relief) == -1
     assert arch_side(s.relief) == -1
 
 
 @pytest.mark.parametrize("sole", [ASYM_RIGHT, CHELSEA], ids=["fixture", "chelsea"])
 def test_reversed_left_is_mirror_of_right(sole):
-    r, l = reversed_stamp(sole, "right", pocket=BIG), reversed_stamp(sole, "left", pocket=BIG)
+    r, l = reversed_track(sole, "right", sole_outer=BIG), reversed_track(sole, "left", sole_outer=BIG)
     assert mirror(unary_union(r.relief)).symmetric_difference(unary_union(l.relief)).area < 1.0
 
 
 def test_stamp_fields():
-    s = reversed_stamp(ASYM_RIGHT, "right", pocket=BIG)
+    s = reversed_track(ASYM_RIGHT, "right", sole_outer=BIG)
     assert s.name == "reversed" and s.side == "right"
     assert s.may_overhang == 0 and s.lug_depth == 4.0
     assert s.claws.is_empty and not s.grooves.is_empty
@@ -73,9 +71,9 @@ def test_stamp_fields():
 
 @pytest.mark.parametrize("sole", [ASYM_RIGHT, CHELSEA], ids=["fixture", "chelsea"])
 def test_lugs_meet_min_size(sole):
-    pocket = pocket_outline([sole])
-    s = reversed_stamp(sole, "right", pocket=pocket)
-    assert rule_report(s, pocket.buffer(P.wall)) == []
+    outer = pocket_outline([sole]).buffer(P.wall)
+    s = reversed_track(sole, "right", sole_outer=outer)
+    assert rule_report(s, outer) == []
     lugs = unary_union(s.relief).difference(unary_union(s.grooves))
     grooves = unary_union(s.grooves)
     for g in (lugs, grooves):
@@ -89,7 +87,7 @@ def test_lugs_meet_min_size(sole):
 
 def test_grooves_chevron_points_to_toe():
     from shapely.geometry import LineString
-    s = reversed_stamp(ASYM_RIGHT, "right", pocket=BIG)           # toe at -X
+    s = reversed_track(ASYM_RIGHT, "right", sole_outer=BIG)           # toe at -X
     g = unary_union(s.grooves)
     b = unary_union(s.relief).bounds
     cy = (b[1] + b[3]) / 2          # the chevron apex line
@@ -109,38 +107,33 @@ def test_grooves_chevron_points_to_toe():
 
 def test_given_lugs_are_used():
     from shapely.geometry import box
-    s = reversed_stamp(ASYM_RIGHT, "right", pocket=BIG, lugs=[box(-30, -10, 30, 10)])
+    s = reversed_track(ASYM_RIGHT, "right", sole_outer=BIG, lugs=[box(-30, -10, 30, 10)])
     lug = unary_union(s.relief).difference(unary_union(s.grooves))
     assert box(-30, -10, 30, 10).symmetric_difference(lug).area < 1.0
 
 
 @pytest.fixture(scope="module")
-def chelsea_stamp():
-    import time
-    t = time.time()
-    pocket = pocket_outline([CHELSEA])
-    shape = reversed_stamp(CHELSEA, "right", pocket=pocket)
-    solid = build_stamp(shape, pocket)
-    m = to_mesh(solid)
-    print(f"chelsea reversed stamp built in {time.time() - t:.1f} s")
-    return shape, pocket, m
+def chelsea_track():
+    outer = pocket_outline([CHELSEA]).buffer(P.wall)
+    shape = reversed_track(CHELSEA, "right", sole_outer=outer)
+    return shape, outer, build_track(shape, outer)
 
 
-def test_chelsea_stamp_builds_watertight_with_supported_bolts(chelsea_stamp):
-    shape, pocket, m = chelsea_stamp
+def test_chelsea_track_builds_watertight_inside_outer(chelsea_track):
+    shape, outer, m = chelsea_track
     assert m.is_watertight
-    assert m.extents[2] == pytest.approx(P.stamp_total, abs=0.2)
-    holes = bolt_pattern(pocket)
-    assert holes_supported(carrier_outline(shape, pocket, holes), holes) == []
-    assert len(holes) == 4
+    assert m.bounds[0][2] == pytest.approx(-P.relief, abs=0.05)
+    assert m.bounds[1][2] == pytest.approx(0.5, abs=0.05)
+    assert outer.buffer(0.1).contains(unary_union(m.section(plane_origin=[0, 0, -0.1], plane_normal=[0, 0, 1])
+                                                  .to_2D(to_2D=__import__("numpy").eye(4))[0].polygons_full))
 
 
-def test_chelsea_lug_tops_and_groove_floors(chelsea_stamp):
-    shape, pocket, m = chelsea_stamp
+def test_chelsea_lug_tops_and_groove_floors(chelsea_track):
+    shape, outer, m = chelsea_track
     g = unary_union(shape.grooves)
     lugs = unary_union(shape.relief).difference(g).buffer(-1.0)
     gp = max(getattr(g, "geoms", [g]), key=lambda p: p.area).buffer(-1.0).representative_point()
     lp = lugs.representative_point()
-    for pt, z in ((gp, -P.stamp_total + 4.0), (lp, -P.stamp_total)):
+    for pt, z in ((gp, -P.relief + 4.0), (lp, -P.relief)):
         loc, _, _ = m.ray.intersects_location([[pt.x, pt.y, -30.0]], [[0, 0, 1]])
         assert min(l[2] for l in loc) == pytest.approx(z, abs=0.2)

@@ -1,4 +1,4 @@
-"""Stamp design rules: feature size, pad size, gap and overhang, checked in 2D."""
+"""Track design rules: feature size, pad size, gap and overhang, checked in 2D."""
 from __future__ import annotations
 
 from itertools import combinations
@@ -6,7 +6,7 @@ from itertools import combinations
 from shapely.geometry import Polygon
 
 from .params import P
-from .stamp import StampShape
+from .track import TrackShape
 
 KEEP = 0.99          # an opening must keep this share of the area
 OVERHANG_TOL = 1.0   # mm2 of relief past the allowance that is ignored
@@ -22,7 +22,7 @@ def _survives(poly: Polygon, size: float) -> bool:
     return opened.intersection(poly).area >= KEEP * poly.area
 
 
-def rule_report(shape: StampShape, base: Polygon) -> list[str]:
+def rule_report(shape: TrackShape, base: Polygon) -> list[str]:
     """Human-readable violations, empty when clean.
 
     A polygon that fails the feature rule is reported once, as a feature, not

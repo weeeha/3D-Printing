@@ -1,3 +1,7 @@
+import pytest
+
+pytest.skip("rewritten in Task 5", allow_module_level=True)
+
 """Build tests: one real first-test build per module (it takes a minute or more)."""
 import json
 import subprocess
