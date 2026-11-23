@@ -163,6 +163,27 @@ grams left, then by how often that colour was printed in the last 60 days.
 - **S3** Does reading the report work without LAN Only and Developer Mode, and can
   the watcher, Bambu Studio and the printer MCP connect at the same time?
 
+### Spike results (2026-11-22, firmware 01.10.00.00, AMS 01.00.06.83)
+
+- **S1: yes, for jobs the printer keeps.** FTPS on 990 lists `/cache`, which holds
+  each recent job as `<name>.3mf` (or `<name>.gcode.3mf`) plus `_plate_1.gcode`,
+  back to August. The 3MF of the last job (`m5_nuts`, which carries a cloud task id)
+  downloads, and `parseSliceInfo` returns `used_g` per filament (0.29 g, 664 s).
+  Not yet seen: a job sent from Bambu Studio over LAN. Note: `parseSliceInfo` keeps
+  type and colour but drops `tray_info_idx` (GFA00 Basic, GFA01 Matte), which the
+  watcher needs to tell PLA Basic from PLA Matte; Task 6 reads it.
+- **S2: partly.** An idle report carries, per tray, `remain` (percent of
+  `tray_weight`, 1000 g), `tray_uuid`, `tag_uid`, type, sub-brand and colour, plus
+  `gcode_state`, `subtask_name`, `task_id` and `mc_percent`. All 8 loaded spools are
+  Bambu RFID spools (`tray_is_bbl_bits` ff), so the non-RFID `remain = -1` case was
+  not seen. Which tray fed a print (AMS mapping) is not in an idle report; it needs
+  one real print.
+- **S3: reading yes, sharing not yet tested.** The MCP and the probe both read
+  status and the SD card with only the access code: no LAN Only, no Developer Mode.
+  Bambu Studio was closed, so connecting alongside it is untested.
+- **Model.** The firmware reports P1P; Nick's slices use the P1S preset
+  (`printer_model_id` C12), so `BAMBU_MODEL=p1s`.
+
 ## Settled after the builder check (Claude's calls)
 
 1. **Spool identity.** Shelf ids (`source-line-colour-N`) renumber when the
