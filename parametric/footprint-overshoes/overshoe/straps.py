@@ -13,7 +13,7 @@ import cadquery as cq
 from .base import SLOT_H, SLOT_LEN
 from .params import P
 
-STRAP_T, PAD_T, PAD_W = 2.4, 1.2, 6.0          # strap, extra thickness of the shoe-side pad zone, pad width
+STRAP_T, PAD_T = 2.4, 1.2                      # strap, extra thickness of the shoe-side pad zone
 HOLE_D, HOLE_PITCH, HOLE_COUNT = 4.2, 8.0, 10  # adjustment holes at the free end
 PEG_HEAD_D, PEG_SHANK_D = 5.2, 3.8
 PEG_HEAD_H, PEG_SHANK_H = 1.6, 3.0             # shank is longer than the strap it passes through
@@ -24,10 +24,11 @@ PAD_LEN = {"instep": 100.0, "heel": 70.0}
 TAB_LEN, TAB_W, PEG_AT = 56.0, 24.0, 48.0      # peg tab: threads through the opposite slot
 KEEPER_IN = (P.strap_width + 0.6, 2 * STRAP_T + 0.6)   # 30.6 x 5.4: strap plus its folded tail (two layers) with 0.6 play
 SHOE_FACE = (0.0, 0.0, 1.0)                    # print-frame normal of the face that touches the shoe (the pad's face)
-FOLD = 2 * (P.wall + 3.0)                      # tip peg to mating hole: the loop closes round a 4 mm wall with slack
+FOLD = 2 * (P.wall + 3.0)                      # tip hole to body peg: 14 mm of tape between them, enough to turn round on the outside of the wall
 TIP_HOLE_X = 8.0                               # snap hole centre at the tip, from the threading end
 BODY_PEG_X = TIP_HOLE_X + FOLD                 # snap peg on the body, FOLD further on
-FOLD_FACE = (0.0, 0.0, 1.0)                    # the tip folds toward +Z and lands on the body's +Z face, so the body peg stands on +Z
+FOLD_FACE = (0.0, 0.0, 1.0)                    # the tip folds back toward +Z onto the body's +Z face, so the body peg stands on +Z
+LUMP_MARGIN = 2.5                              # the pegged lump must be at least SLOT_H + this thick, or it can pull back through the slot
 HOLE_END_MARGIN = 6.0                          # free end to the last hole's edge, at least
 BLOCK_L, BLOCK_WALL_H, BLOCK_FOOT = 40.0, 20.0, 6.0   # slot block: wall section length and height, foot strip
 KEEPER_WALL, KEEPER_H = 2.0, 6.0
@@ -53,6 +54,12 @@ def _peg_at(x: float, y: float = 0.0) -> cq.Workplane:
     return shank.union(head)
 
 
+def lump_thickness(strap_top: float, head_top: float) -> float:
+    """Thickness of the pegged lump outside the slot: two tape layers (strap_top each) plus the peg
+    head standing above the folded tip layer. Both heights come from the mesh, measured from the tape's bottom face."""
+    return 2 * strap_top + (head_top - strap_top - strap_top)
+
+
 def hole_centres(length: float, count: int = HOLE_COUNT) -> list[tuple[float, float]]:
     """Adjustment holes at HOLE_PITCH; the last hole's edge sits HOLE_END_MARGIN from the free end."""
     last = length - HOLE_END_MARGIN - HOLE_D / 2
@@ -60,10 +67,13 @@ def hole_centres(length: float, count: int = HOLE_COUNT) -> list[tuple[float, fl
 
 
 def _anchored_flat(length: float, width: float, corner: float, pad: tuple[float, float] | None = None) -> cq.Workplane:
-    """Flat tape with a rounded threading end and the fold-back snap: a hole at the tip, a mushroom peg FOLD further on.
+    """Flat tape with a rounded threading end and the stopper snap: a hole at the tip, a mushroom peg FOLD further on.
 
-    The tip is plain flat tape (no protrusion), so it threads out through the slot. It folds toward +Z (FOLD_FACE)
-    round the wall and lies on the body's +Z face, where its hole snaps over the body peg.
+    The anchor is a STOPPER, not a wrap (FOLD is far too short to wrap the wall section above the slot).
+    The tip is plain flat tape, so it threads out through the slot from the inside. Outside the wall it
+    folds back on itself (toward +Z, FOLD_FACE) and its tip hole snaps over the body peg FOLD further on.
+    The pegged lump (two tape layers plus the peg head standing above the tip, see lump_thickness) is much
+    thicker than the 4 mm slot, so it cannot pull back through it.
     """
     body = _box(0, -width / 2, 0, length, width / 2, STRAP_T).edges("|Z and <X").fillet(corner)
     if pad:   # full width, on SHOE_FACE (+Z); pads start past the fillet, so nothing needs clipping

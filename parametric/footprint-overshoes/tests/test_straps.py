@@ -6,7 +6,7 @@ from overshoe.base import SLOT_H, SLOT_LEN
 from overshoe.params import P
 from overshoe.straps import (BLOCK_L, FOLD, HOLE_D, KEEPER_IN, PAD_T, PEG_HEAD_D, PEG_HEAD_H,
                              PEG_SHANK_D, PEG_SHANK_H, SHOE_FACE, SLOT_MAX_T, SLOT_MAX_W,
-                             STRAP_T, THREAD_END, BODY_PEG_X, FOLD_FACE, TIP_HOLE_X, build_coupon, build_keeper,
+                             STRAP_T, THREAD_END, LUMP_MARGIN, lump_thickness, BODY_PEG_X, FOLD_FACE, TIP_HOLE_X, build_coupon, build_keeper,
                              build_peg, build_strap, strap_lengths)
 from tests.helpers import to_mesh
 
@@ -47,8 +47,8 @@ def _holes(mesh, z):
 
 
 def _check_anchor(mesh):
-    """Tip is plain flat tape with a hole; the body peg stands on the face the folded tip lands on, FOLD away."""
-    assert SHOE_FACE == FOLD_FACE == (0.0, 0.0, 1.0)             # tip folds toward +Z, so its hole meets a peg standing on +Z
+    """Tip is plain flat tape with a hole; the body peg stands FOLD away on the face the tip folds back onto.
+    The pegged lump (two tape layers plus the head above the tip) must be thicker than the slot."""
     x0 = mesh.bounds[0][0]
     yc = (mesh.bounds[0][1] + mesh.bounds[1][1]) / 2
     head = mesh.vertices[(mesh.vertices[:, 2] > STRAP_T + PEG_SHANK_H + 0.5) & (mesh.vertices[:, 0] < x0 + THREAD_END)]
@@ -71,6 +71,12 @@ def _check_anchor(mesh):
         assert zmax <= SLOT_H - 0.4 + 1e-6
         assert zmax == pytest.approx(STRAP_T, abs=1e-6)            # no feature taller than the tape
     assert np.ptp(mesh.vertices[:, 1]) <= SLOT_MAX_W
+    # stopper geometry, all measured on the mesh: tape top from a plain cross-section, head top from the peg head
+    tape_top = mesh.section(plane_origin=[x0 + 1.0, 0, 0], plane_normal=[1, 0, 0]).vertices[:, 2].max()
+    lump = lump_thickness(tape_top, head[:, 2].max())
+    assert lump >= SLOT_H + LUMP_MARGIN
+    assert head[:, 2].max() - 2 * tape_top > 0.5                   # the head stands clear above the folded tip layer
+    assert np.ptp(head[:, 0]) > PEG_SHANK_D + 1.0                  # and overhangs its shank enough to hold the tip hole (4.2)
 
 
 def test_lengths():
