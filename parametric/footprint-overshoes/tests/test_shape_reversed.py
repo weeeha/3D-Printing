@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import pytest
-from shapely.geometry import Polygon
+from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
 from overshoe.outline import load_outline, mirror, pocket_outline, turn_180
@@ -13,6 +13,7 @@ from overshoe.bolts import bolt_pattern, holes_supported
 from overshoe.stamp import carrier_outline
 from tests.helpers import arch_side, to_mesh, toe_direction
 
+BIG = box(-500, -500, 500, 500)        # a pocket that clips nothing
 HERE = Path(__file__).parent
 ROOT = HERE.parent
 
@@ -37,7 +38,7 @@ def test_helpers_read_the_inputs():
 
 @pytest.mark.parametrize("sole", [ASYM_RIGHT, CHELSEA], ids=["fixture", "chelsea"])
 def test_reversed_right_carries_left_sole_turned(sole):
-    s = reversed_stamp(sole, "right")
+    s = reversed_stamp(sole, "right", pocket=BIG)
     assert toe_direction(s.relief) == -1
     assert arch_side(s.relief) == +1
     # it IS the left sole turned: same shape as turn_180(mirror(sole)) inset 2 mm
@@ -52,19 +53,19 @@ def test_reversed_right_carries_left_sole_turned(sole):
 
 @pytest.mark.parametrize("sole", [ASYM_RIGHT, CHELSEA], ids=["fixture", "chelsea"])
 def test_reversed_left_is_turned_right_sole(sole):
-    s = reversed_stamp(sole, "left")
+    s = reversed_stamp(sole, "left", pocket=BIG)
     assert toe_direction(s.relief) == -1
     assert arch_side(s.relief) == -1
 
 
 @pytest.mark.parametrize("sole", [ASYM_RIGHT, CHELSEA], ids=["fixture", "chelsea"])
 def test_reversed_left_is_mirror_of_right(sole):
-    r, l = reversed_stamp(sole, "right"), reversed_stamp(sole, "left")
+    r, l = reversed_stamp(sole, "right", pocket=BIG), reversed_stamp(sole, "left", pocket=BIG)
     assert mirror(unary_union(r.relief)).symmetric_difference(unary_union(l.relief)).area < 1.0
 
 
 def test_stamp_fields():
-    s = reversed_stamp(ASYM_RIGHT, "right")
+    s = reversed_stamp(ASYM_RIGHT, "right", pocket=BIG)
     assert s.name == "reversed" and s.side == "right"
     assert s.may_overhang == 0 and s.lug_depth == 4.0
     assert s.claws.is_empty and not s.grooves.is_empty
@@ -88,7 +89,7 @@ def test_lugs_meet_min_size(sole):
 
 def test_grooves_chevron_points_to_toe():
     from shapely.geometry import LineString
-    s = reversed_stamp(ASYM_RIGHT, "right")           # toe at -X
+    s = reversed_stamp(ASYM_RIGHT, "right", pocket=BIG)           # toe at -X
     g = unary_union(s.grooves)
     b = unary_union(s.relief).bounds
     cy = (b[1] + b[3]) / 2          # the chevron apex line
@@ -108,7 +109,7 @@ def test_grooves_chevron_points_to_toe():
 
 def test_given_lugs_are_used():
     from shapely.geometry import box
-    s = reversed_stamp(ASYM_RIGHT, "right", lugs=[box(-30, -10, 30, 10)])
+    s = reversed_stamp(ASYM_RIGHT, "right", pocket=BIG, lugs=[box(-30, -10, 30, 10)])
     lug = unary_union(s.relief).difference(unary_union(s.grooves))
     assert box(-30, -10, 30, 10).symmetric_difference(lug).area < 1.0
 

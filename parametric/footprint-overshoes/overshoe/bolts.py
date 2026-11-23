@@ -5,6 +5,15 @@ from shapely.geometry import LineString, Point, Polygon
 
 from .params import P
 
+# nut trap in the stamp carrier (z = 0 is the carrier top / base bottom): the nut spans
+# NUT_Z -+ NUT_DEPTH/2 = -6.2 .. -1.8
+NUT_AF, NUT_DEPTH, NUT_Z = 8.2, 4.4, -4.0
+NUT_FAR_FACE = NUT_Z - NUT_DEPTH / 2          # the face of the nut away from the bolt head
+BOLT_LENGTHS = (12.0, 16.0, 20.0, 25.0, 30.0)  # standard M5 countersunk lengths
+TIP_PAST_NUT = 1.0                             # the tip must stand this far past the nut's far face
+TIP_ABOVE_GROUND = 3.0                         # and stay this far above the stamp's ground face
+GROUND_Z = -25.0                               # stamp ground face (P.stamp_total below the base bottom)
+
 HEEL_STATION = 0.18   # fraction of pocket length from the heel end (-X)
 BALL_STATION = 0.68
 

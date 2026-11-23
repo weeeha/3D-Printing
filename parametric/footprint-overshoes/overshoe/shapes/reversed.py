@@ -62,22 +62,23 @@ def _chevron_grooves(body: Polygon) -> MultiPolygon:
     return _multi(grooves)
 
 
-def reversed_stamp(sole_right: Polygon, side: Side, lugs: list[Polygon] | None = None,
-                   pocket: Polygon | None = None) -> StampShape:
+def reversed_stamp(sole_right: Polygon, side: Side, lugs: list[Polygon] | None = None, *,
+                   pocket: Polygon) -> StampShape:
     """Relief = the sole inset 2 mm; tread = generated chevron grooves, or `lugs` when given.
 
     `lugs` are ground-contact polygons already in the stamp's own frame (turned sole, toe at -X);
     the grooves are everything else in the body.
-    `pocket` (the polygon given to build_base) clips the body to the base outline: a turned sole
-    puts its wide toe over the narrow heel end of the pocket, so about 1.5% of a Chelsea sole
-    would otherwise pass the outline. Without it the whole sole is kept.
+    `pocket` (keyword-only, in this stamp's own frame: pass the mirrored pocket for a left stamp)
+    clips the body to the base outline: a turned sole puts its wide toe over the narrow heel end
+    of the pocket, so about 1.5% of a Chelsea sole would otherwise pass the outline.
     """
     sole = turn_180(mirror(sole_right)) if side == "right" else turn_180(sole_right)
     minx, miny, maxx, maxy = sole.bounds
     sole = affinity.translate(sole, -(minx + maxx) / 2, -(miny + maxy) / 2)   # bbox-centred like every outline
     body = sole.buffer(-INSET, join_style=1)
-    if pocket is not None:
-        body = body.intersection(pocket.buffer(P.wall, join_style=1).buffer(-0.01))
+    limit = pocket.buffer(P.wall, join_style=1).buffer(-0.01)
+    if not limit.contains(body):          # leave the outline's vertices alone when nothing needs clipping
+        body = body.intersection(limit)
     if not isinstance(body, Polygon):
         body = max(body.geoms, key=lambda g: g.area)
     # the scan trace has ~2400 vertices after the inset; CadQuery needs minutes to draft that.

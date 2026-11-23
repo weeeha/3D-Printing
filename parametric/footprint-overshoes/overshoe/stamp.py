@@ -9,7 +9,8 @@ from shapely import affinity
 from shapely.geometry import MultiPolygon, Point, Polygon
 from shapely.ops import nearest_points, unary_union
 
-from .bolts import bolt_pattern, holes_supported
+from .base import bolt_lengths, floor_top_at
+from .bolts import GROUND_Z, NUT_AF, NUT_DEPTH, NUT_Z, TIP_ABOVE_GROUND, bolt_pattern, holes_supported
 from .outline import Side, mirror
 from .params import P
 
@@ -27,7 +28,8 @@ class StampShape:
 
 # ---------------------------------------------------------------- builders
 
-HOLE_D, NUT_AF, NUT_DEPTH, NUT_Z = 5.5, 8.2, 4.4, -4.0
+HOLE_D = 5.5
+HOLE_PAST_TIP = 1.0     # the blind bolt hole runs this far past the bolt tip
 STEP_MM = 1.0
 MITRE = 10          # mitre limit for every draft offset (loft and stepped fallback)
 OVERLAP = 0.5       # relief runs this far into the carrier, inside the carrier outline only
@@ -115,19 +117,30 @@ def _nut_trap(hole, carrier: Polygon) -> cq.Workplane:
     return _prism(shape2d, NUT_Z - NUT_DEPTH / 2, NUT_Z + NUT_DEPTH / 2)
 
 
-def build_stamp(shape: StampShape, pocket: Polygon) -> cq.Workplane:
-    """Carrier (z -8..0) plus drafted relief (z -25..-8), with M5 holes and side-slot nut traps.
+def hole_bottoms(pocket: Polygon, rocker=None) -> list[float]:
+    """z of the bottom of each blind bolt hole: HOLE_PAST_TIP below that hole's bolt tip, never
+    lower than TIP_ABOVE_GROUND above the ground face, so the ground face stays solid."""
+    floor = GROUND_Z + TIP_ABOVE_GROUND
+    return [max(floor_top_at(rocker, x) - L - HOLE_PAST_TIP, floor)
+            for (x, _), L in zip(bolt_pattern(pocket), bolt_lengths(pocket, rocker))]
 
-    `pocket` is the polygon passed to build_base; shape.relief is already in shape.side's frame.
+
+def build_stamp(shape: StampShape, pocket: Polygon, rocker=None) -> cq.Workplane:
+    """Carrier (z -8..0) plus drafted relief (z -25..-8), with blind M5 holes and side-slot nut traps.
+
+    `pocket` is the right-foot polygon passed to build_base (a left stamp is checked and clipped
+    against its mirror, like the left base); shape.relief is already in shape.side's frame.
+    `rocker` (pocket frame, as for build_base) sets each blind hole's depth from its bolt length;
+    without it the floor is flat. The holes never reach the ground face.
     """
     from .rules import rule_report      # rules imports StampShape from here
-    outer = pocket.buffer(P.wall, join_style=1)
+    frame = mirror(pocket) if shape.side == "left" else pocket
+    outer = frame.buffer(P.wall, join_style=1)
     problems = rule_report(shape, outer)
     if problems:
         raise ValueError("stamp breaks design rules: " + "; ".join(problems))
-    frame = mirror(pocket) if shape.side == "left" else pocket
     holes = bolt_pattern(frame)
-    carrier = carrier_outline(shape, pocket, holes)
+    carrier = carrier_outline(shape, frame, holes)
     bad = holes_supported(carrier, holes)
     if bad:
         raise ValueError(f"bolt holes {bad} are not supported by the carrier (6 mm edge needed)")
@@ -146,7 +159,7 @@ def build_stamp(shape: StampShape, pocket: Polygon) -> cq.Workplane:
             body = body.cut(_prism(g, -P.stamp_total - 1.0, -P.stamp_total + shape.lug_depth))
     for h in holes:
         body = body.cut(_nut_trap(h, carrier))
-    for x, y in holes:
-        body = body.cut(cq.Workplane("XY").workplane(offset=-P.stamp_total - 1)
-                        .center(x, y).circle(HOLE_D / 2).extrude(P.stamp_total + 2))
+    for (x, y), z0 in zip(holes, hole_bottoms(frame, rocker)):       # blind: closed at z0, open at the carrier top
+        body = body.cut(cq.Workplane("XY").workplane(offset=z0)
+                        .center(x, y).circle(HOLE_D / 2).extrude(-z0 + 1.0))
     return body

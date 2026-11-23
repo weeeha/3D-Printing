@@ -2,8 +2,9 @@ import numpy as np
 import pytest
 from shapely.geometry import LineString
 
-from overshoe.base import HEEL_ZONE, SLOTS, TOE_ZONE, build_base, build_toe_spacer, rocker_in_pocket
-from overshoe.bolts import bolt_pattern
+from overshoe.base import (HEEL_ZONE, SLOTS, TOE_ZONE, bolt_lengths, build_base, build_toe_spacer,
+                           floor_top_at, rocker_in_pocket)
+from overshoe.bolts import BOLT_LENGTHS, bolt_pattern
 from overshoe.outline import (bed_fit, load_outline, load_rocker, mirror,
                               placeholder_outline, pocket_outline)
 from overshoe.params import P
@@ -202,3 +203,19 @@ def test_toe_spacer_follows_footbed_with_rocker():
         want = P.floor + float(np.interp(x, xs, zs) - min(zs))
         assert hits[:, 2].min() == pytest.approx(want, abs=0.5), x
         assert hits[:, 2].max() - hits[:, 2].min() == pytest.approx(P.toe_bumper, abs=0.5)
+
+
+def test_bolt_lengths_rocker_thickens_the_floor_so_longer_bolts(pocket):
+    flat = bolt_lengths(pocket)
+    assert flat == [16.0] * 4
+    steep = bolt_lengths(pocket, [(-140.0, 9.0), (-40.0, 0.0), (60.0, 0.0), (130.0, 27.0)])
+    assert all(L in BOLT_LENGTHS for L in steep) and max(steep) >= max(flat)
+    xs = [x for x, _ in bolt_pattern(pocket)]
+    for x, L in zip(xs, steep):
+        tip = floor_top_at([(-140.0, 9.0), (-40.0, 0.0), (60.0, 0.0), (130.0, 27.0)], x) - L
+        assert -22.0 <= tip <= -7.2
+
+
+def test_bolt_lengths_refuses_a_floor_too_thick_for_any_bolt(pocket):
+    with pytest.raises(ValueError, match="no standard M5 length"):
+        bolt_lengths(pocket, [(-300.0, 40.0), (300.0, 0.0)])

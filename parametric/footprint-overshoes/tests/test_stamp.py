@@ -9,7 +9,7 @@ from shapely.ops import nearest_points, unary_union
 from overshoe.bolts import bolt_pattern
 from overshoe.outline import mirror, placeholder_outline, pocket_outline
 from overshoe.params import P
-from overshoe.stamp import StampShape, build_stamp, carrier_outline
+from overshoe.stamp import StampShape, build_stamp, carrier_outline, hole_bottoms
 from tests.helpers import to_mesh
 
 POCKET = pocket_outline([placeholder_outline()])
@@ -99,9 +99,16 @@ def test_left_stamp_uses_mirrored_holes():
     holes = bolt_pattern(mirror(POCKET))
     m = to_mesh(build_stamp(left, POCKET))
     assert m.is_watertight
-    x, y = holes[0]
-    # clearance hole: a vertical ray through the hole centre passes clean through the stamp
-    assert len(m.ray.intersects_location([[x, y, 10.0]], [[0, 0, -1]])[0]) == 0
+    for (x, y), z0 in zip(holes, hole_bottoms(mirror(POCKET))):
+        # blind bolt hole: a ray down its centre meets only the hole's floor (or nothing, where z0 is below the carrier and no relief is under the hole)
+        hits = m.ray.intersects_location([[x, y, 10.0]], [[0, 0, -1]])[0]
+        assert len(hits) == 0 or hits[:, 2].max() == pytest.approx(z0, abs=0.05)
+
+
+def test_flat_floor_bolt_holes_are_blind_and_16mm():
+    from overshoe.base import bolt_lengths
+    assert bolt_lengths(POCKET) == [16.0] * 4          # flat 8 mm floor: M5x16 as the plan first said
+    assert hole_bottoms(POCKET) == pytest.approx([-9.0] * 4)   # tip at -8, hole 1 mm past it
 
 
 def test_nut_traps_open_to_edge(pad_mesh):

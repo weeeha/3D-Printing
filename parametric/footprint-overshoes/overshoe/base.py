@@ -11,7 +11,8 @@ import numpy as np
 from shapely.geometry import Polygon, box as sbox
 from shapely import affinity
 
-from .bolts import bolt_pattern
+from .bolts import (BOLT_LENGTHS, GROUND_Z, NUT_FAR_FACE, TIP_ABOVE_GROUND, TIP_PAST_NUT,
+                    bolt_pattern)
 from .outline import Side, mirror
 from .params import P
 
@@ -48,6 +49,31 @@ def _footbed(rocker, xs: np.ndarray) -> np.ndarray:
     rx, rz = np.array(rocker, float).T
     order = np.argsort(rx)
     return np.interp(xs, rx[order], rz[order] - rz.min())
+
+
+def floor_top_at(rocker, x: float) -> float:
+    """Height of the footbed (floor top) above the base bottom at x, in the pocket frame."""
+    return P.floor + float(_footbed(rocker, np.array([x]))[0])
+
+
+def bolt_lengths(pocket: Polygon, rocker=None) -> list[float]:
+    """Countersunk M5 length for each hole of bolt_pattern(pocket), in the same order.
+
+    The head sits flush with the footbed at height zt, so a bolt of length L ends at z = zt - L
+    (z = 0 is the base bottom / stamp carrier top). The contoured footbed thickens the floor at
+    the holes (about 9 mm at the heel and 12.5 mm at the ball on the Chelsea), so one length does
+    not fit all: pick the shortest of BOLT_LENGTHS whose tip passes the nut's far face by
+    TIP_PAST_NUT and stays TIP_ABOVE_GROUND above the ground face.
+    """
+    out = []
+    for x, _ in bolt_pattern(pocket):
+        zt = floor_top_at(rocker, x)
+        ok = [L for L in BOLT_LENGTHS
+              if zt - L <= NUT_FAR_FACE - TIP_PAST_NUT and zt - L >= GROUND_Z + TIP_ABOVE_GROUND]
+        if not ok:
+            raise ValueError(f"no standard M5 length fits a hole at x={x:.0f} (floor top {zt:.1f} mm)")
+        out.append(min(ok))
+    return out
 
 
 def build_base(pocket: Polygon, side: Side, rocker=None) -> cq.Workplane:
