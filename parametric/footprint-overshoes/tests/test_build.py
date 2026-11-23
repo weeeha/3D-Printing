@@ -8,6 +8,8 @@ import pypdf
 import pytest
 import trimesh
 
+from tests.helpers import pdf_sheets, square_touches_paths
+
 HERE = Path(__file__).resolve().parent.parent
 BUILD = HERE / "build.py"
 RIGHT_PARTS = ["base_right", "stamp_reversed_right", "assembly_right", "strap_instep_right",
@@ -23,6 +25,15 @@ def run_build(*args, out):
 def built(tmp_path_factory):
     out = tmp_path_factory.mktemp("first_test")
     r = run_build("--set", "first-test", "--side", "right", "--export-3mf", "--print-dir", str(out / "3mf"), out=out)   # 3mf stays in tmp, never the repo
+    assert r.returncode == 0, r.stdout + r.stderr
+    return out
+
+
+@pytest.fixture(scope="module")
+def built_both(tmp_path_factory):
+    """Both feet on the real Chelsea alone, no placeholder: the case the symmetric placeholder hid."""
+    out = tmp_path_factory.mktemp("both")
+    r = run_build("--set", "first-test", "--side", "both", out=out)
     assert r.returncode == 0, r.stdout + r.stderr
     return out
 
@@ -55,17 +66,24 @@ def test_stamp_hangs_under_the_base(built):
 def test_report_shape(built):
     r = json.loads((built / "report.json").read_text())
     assert r["courtside"] == "not scanned"
+    assert r["toe_spacers"] == []
+    assert r["bolts"]["right"] == [20.0] * 4 and set(r["bolts"]) == {"right"}     # floor 9.3 mm at the heel, 12.5 at the ball
+    assert r["bolt_shopping_pair"] == {"M5x20": 8} and r["nuts_pair"] == 8
     assert r["pdf"]["pages"] >= 2 and r["pdf"]["file"] == "outlines-1to1.pdf"
     assert "outlines-1to1.pdf" not in r
     assert r["placeholder"] is False
     assert r["outline_sources"] and "vessi-chelsea-10" in r["outline_sources"][0]
     for name in RIGHT_PARTS:
         part = r[name]
-        assert set(part) >= {"bbox", "grams_est", "printer", "bed_angle", "rules"}
+        assert set(part) >= {"bbox", "grams_est", "printer", "bed_angle", "rules", "qty", "qty_per"}
         assert part["grams_est"] > 0
         assert part["printer"] in ("P1S", "Chiron")
     assert r["stamp_reversed_right"]["rules"] == []
     assert r["peg"]["printer"] == "P1S" and r["coupon"]["printer"] == "P1S"
+    qty = {n: (r[n]["qty"], r[n]["qty_per"]) for n in RIGHT_PARTS}
+    assert qty == {"base_right": (1, "foot"), "stamp_reversed_right": (1, "foot"), "assembly_right": (0, "not printed"),
+                   "strap_instep_right": (1, "foot"), "strap_heel_right": (1, "foot"), "peg": (2, "foot"),
+                   "keeper": (2, "foot"), "coupon": (1, "total")}
 
 
 def test_first_test_weight_under_700g(built):
@@ -74,11 +92,25 @@ def test_first_test_weight_under_700g(built):
 
 
 def test_pdf_has_the_four_layers_and_labels(built):
-    reader = pypdf.PdfReader(built / "outlines-1to1.pdf")
-    assert len(reader.pages) >= 2
-    text = reader.pages[0].extract_text()
+    from overshoe.preview_pdf import COLOURS
+    sheets = pdf_sheets(built / "outlines-1to1.pdf")
+    assert len(sheets) >= 2
+    text = sheets[0]["text"]
     assert "print at 100% / actual size" in text
     assert "PLACEHOLDER" not in text
+    for s in sheets:
+        assert "RIGHT foot" in s["text"]
+    for col in COLOURS[:4]:       # sole, base outline, stamp ground face, bolt holes: each draws a path somewhere
+        n = sum(len(v) for c, v in (item for s in sheets for item in s["paths"].items())
+                if all(abs(a - b) < 0.011 for a, b in zip(c, col)))
+        assert n >= 1, f"layer colour {col} draws nothing"
+
+
+def test_check_square_is_clear_of_every_outline(built):
+    sheets = pdf_sheets(built / "outlines-1to1.pdf")
+    for k, s in enumerate(sheets):
+        assert not square_touches_paths(s), f"sheet {k + 1}: the check square overlaps an outline"
+        assert not s["dashed"], f"sheet {k + 1} had no free corner"
 
 
 def test_export_3mf_writes_loadable_files(built):
@@ -97,11 +129,17 @@ def test_placeholder_build(built_placeholder):
     r = json.loads((out / "report.json").read_text())
     assert r["placeholder"] is True
     assert r["courtside"] == "placeholder stand-in"
-    assert (out / "toe_spacer_right.stl").stat().st_size > 500 and "toe_spacer_right" in r
+    # the Chelsea is shorter than the 305 mm stand-in, so it gets a spacer on each side
+    assert r["toe_spacers"] == ["toe_spacer_vessi-chelsea-10_right", "toe_spacer_vessi-chelsea-10_left"]
+    for name in r["toe_spacers"]:
+        assert (out / f"{name}.stl").stat().st_size > 500 and name in r
+        assert r[name]["qty"] == 1 and r[name]["qty_per"] == "foot"
+    assert not list(out.glob("toe_spacer_placeholder*"))        # the longest shoe needs none
     assert "PLACEHOLDER" in pypdf.PdfReader(out / "outlines-1to1.pdf").pages[0].extract_text()
 
 
-def test_left_side_mirrors_right(built_placeholder):
+def test_left_side_mirrors_right(built_placeholder, built_both):
+    # placeholder build: both sides mirror each other
     out = built_placeholder
     for name in ("base_left", "stamp_reversed_left"):
         assert (out / f"{name}.stl").stat().st_size > 1000, name
@@ -110,6 +148,35 @@ def test_left_side_mirrors_right(built_placeholder):
     assert left.bounds[0][1] == pytest.approx(-right.bounds[1][1], abs=0.5)
     assert left.bounds[1][1] == pytest.approx(-right.bounds[0][1], abs=0.5)
     assert left.extents[0] == pytest.approx(right.extents[0], abs=0.5)
+    # real Chelsea alone, no placeholder: --side both succeeded (built_both asserts it) and the left base and stamp mirror too
+    out = built_both
+    r = json.loads((out / "report.json").read_text())
+    assert r["placeholder"] is False and r["toe_spacers"] == []
+    assert set(r["bolts"]) == {"right", "left"} and r["bolts"]["left"] == r["bolts"]["right"]
+    assert r["bolt_shopping_pair"] == {"M5x20": 8}
+    for part in ("base", "stamp_reversed"):
+        a = trimesh.load(str(out / f"{part}_right.stl"), force="mesh")
+        b = trimesh.load(str(out / f"{part}_left.stl"), force="mesh")
+        assert b.bounds[0][1] == pytest.approx(-a.bounds[1][1], abs=0.5) and b.bounds[1][1] == pytest.approx(-a.bounds[0][1], abs=0.5)
+        assert b.is_watertight and b.volume == pytest.approx(a.volume, rel=0.03)
+
+
+def test_courtside_label():
+    import build
+    chelsea, other = Path("inputs/vessi-chelsea-10.json"), Path("inputs/vessi-courtside-10.json")
+    assert build.courtside_label([chelsea], False) == "not scanned"
+    assert build.courtside_label([chelsea], True) == "placeholder stand-in"
+    assert build.courtside_label([chelsea, other], False) == "vessi-courtside-10.json"
+    assert build.courtside_label([chelsea, other], True) == "vessi-courtside-10.json"
+
+
+def test_renders_carry_no_pla_footer(monkeypatch, tmp_path):
+    import build
+    import preview
+    monkeypatch.setattr(preview, "_info_lines", lambda tm: pytest.fail("cad-skill's PLA footer was used"))
+    png = tmp_path / "box.png"
+    build.render_png(trimesh.creation.box(extents=(20, 20, 10)), png, "box")
+    assert png.stat().st_size > 1000
 
 
 def test_set_all_is_refused(tmp_path):

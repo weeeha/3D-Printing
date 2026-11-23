@@ -27,7 +27,7 @@ from overshoe._paths import add_cad_skill  # noqa: E402
 
 add_cad_skill()
 
-from overshoe.base import build_base, build_toe_spacer, rocker_in_pocket  # noqa: E402
+from overshoe.base import bolt_lengths, build_base, build_toe_spacer, rocker_in_pocket  # noqa: E402
 from overshoe.bolts import bolt_pattern  # noqa: E402
 from overshoe.outline import (PLACEHOLDERS, bed_fit, load_outline, load_rocker, mirror,  # noqa: E402
                               placeholder_outline, pocket_outline)
@@ -80,8 +80,19 @@ def printer_for(mesh: trimesh.Trimesh) -> tuple[str, float]:
 
 
 def render_png(mesh: trimesh.Trimesh, png: Path, title: str) -> None:
-    from preview import render_single
-    render_single(mesh, str(png), title)
+    """Isometric render with a title and a bounding-box line. cad-skill's render_single adds a
+    "PLA estimate" footer, which is wrong for TPU, so the frame is drawn here without it."""
+    from PIL import Image, ImageDraw
+    from preview import _get_font, render_view
+    img = render_view(mesh, elev=25, azim=-60, width=1000, height=700)
+    canvas = Image.new("RGB", (img.width, img.height + 70), "white")
+    canvas.paste(img, (0, 40))
+    draw = ImageDraw.Draw(canvas)
+    e = mesh.bounding_box.extents
+    draw.text((canvas.width // 2, 10), title, fill="black", font=_get_font(20), anchor="mt")
+    draw.text((canvas.width // 2, canvas.height - 12), f"{e[0]:.1f} x {e[1]:.1f} x {e[2]:.1f} mm",
+              fill="gray", font=_get_font(13), anchor="mb")
+    canvas.save(str(png))
 
 
 def render_underside(mesh: trimesh.Trimesh, png: Path) -> None:
@@ -93,10 +104,27 @@ def render_underside(mesh: trimesh.Trimesh, png: Path) -> None:
     render_view(flipped, 35, 300, 1000, 700).save(str(png))
 
 
-def part_record(mesh: trimesh.Trimesh, rules: list[str]) -> dict:
+def part_record(mesh: trimesh.Trimesh, rules: list[str], qty: int, qty_per: str) -> dict:
     printer, angle = printer_for(mesh)
-    return {"bbox": [round(float(v), 1) for v in mesh.extents],
+    return {"bbox": [round(float(v), 1) for v in mesh.extents], "qty": qty, "qty_per": qty_per,
             "grams_est": round(grams_est(mesh), 1), "printer": printer, "bed_angle": angle, "rules": rules}
+
+
+# prints needed: (per foot, or total for the whole job)
+QTY = {"base": (1, "foot"), "stamp": (1, "foot"), "strap": (1, "foot"), "toe_spacer": (1, "foot"),
+       "peg": (2, "foot"), "keeper": (2, "foot"), "coupon": (1, "total"), "assembly": (0, "not printed")}
+
+
+def qty_for(name: str) -> tuple[int, str]:
+    key = "toe_spacer" if name.startswith("toe_spacer") else name.split("_")[0]
+    return QTY[key]
+
+
+def courtside_label(paths: list[Path], placeholder: bool) -> str:
+    """Where the second shoe's outline came from: the second real outline's file name, the stand-in, or nothing."""
+    if len(paths) > 1:
+        return paths[1].name
+    return "placeholder stand-in" if placeholder else "not scanned"
 
 
 def parse(argv=None):
@@ -132,10 +160,12 @@ def main(argv=None) -> int:
     rocker = rocker_in_pocket(rocker_raw, chelsea, pocket) if rocker_raw else None
     sides = ["right", "left"] if args.side == "both" else [args.side]
 
+    courtside = courtside_label(paths, args.placeholder)
+    shoe_names = [p.stem for p in paths] + (["placeholder"] if args.placeholder else [])
     report: dict = {"outline_sources": [str(p.relative_to(HERE)) if p.is_relative_to(HERE) else str(p) for p in paths]
                     + (["placeholder 305 x 112"] if args.placeholder else []),
-                    "placeholder": placeholder_in,
-                    "courtside": "placeholder stand-in" if args.placeholder else "not scanned"}
+                    "placeholder": placeholder_in, "courtside": courtside,
+                    "toe_spacers": [], "bolts": {}}
     stamp_shape_right = None
     exports: list[tuple[str, cq.Workplane]] = []
 
@@ -143,7 +173,7 @@ def main(argv=None) -> int:
         mesh = mesh if mesh is not None else to_mesh(wp)
         mesh.export(str(out / f"{name}.stl"))
         render_png(mesh, out / f"{name}.png", name.replace("_", " "))
-        report[name] = part_record(mesh, rules or [])
+        report[name] = part_record(mesh, rules or [], *qty_for(name))
         if wp is not None:
             exports.append((name, wp))
         print(f"  {name}: {report[name]['bbox']} mm, ~{report[name]['grams_est']} g, {report[name]['printer']}", flush=True)
@@ -153,15 +183,18 @@ def main(argv=None) -> int:
     for side in sides:
         frame = mirror(pocket) if side == "left" else pocket
         base = build_base(pocket, side, rocker)
-        # the toe spacer is a separate printed plug in the base's frame; with one shoe there is none
-        spacer = build_toe_spacer(frame, mirror(chelsea) if side == "left" else chelsea, rocker) if len(shoes) > 1 else None
-        if spacer is not None:
-            emit(f"toe_spacer_{side}", spacer)
+        report["bolts"][side] = bolt_lengths(pocket, rocker)
+        # a toe spacer is a separate printed plug in the base's frame, one for every shoe shorter than the pocket
+        for shoe, shoe_name in zip(shoes, shoe_names):
+            spacer = build_toe_spacer(frame, mirror(shoe) if side == "left" else shoe, rocker)
+            if spacer is not None:
+                emit(f"toe_spacer_{shoe_name}_{side}", spacer)
+                report["toe_spacers"].append(f"toe_spacer_{shoe_name}_{side}")
         shape = reversed_stamp(chelsea, side, pocket=frame)
         if side == "right":
             stamp_shape_right = shape
-        stamp = build_stamp(shape, pocket)
-        rules = rule_report(shape, pocket.buffer(P.wall))
+        stamp = build_stamp(shape, pocket, rocker)
+        rules = rule_report(shape, frame.buffer(P.wall))
         bm = emit(f"base_{side}", base)
         sm = emit(f"stamp_reversed_{side}", stamp, rules)
         render_underside(sm, out / f"stamp_reversed_{side}_tread.png")
@@ -174,6 +207,11 @@ def main(argv=None) -> int:
     emit("keeper", build_keeper())
     emit("coupon", build_coupon())
 
+    # bolts for a pair of feet: the other foot has the same lengths (the floor is the same across Y)
+    per_foot = report["bolts"].get("right") or report["bolts"].get("left")
+    report["bolt_shopping_pair"] = {f"M5x{L:g}": 2 * per_foot.count(L) for L in sorted(set(per_foot))}
+    report["nuts_pair"] = 2 * len(per_foot)
+
     # 1:1 template: Chelsea sole (heel aligned the way the pocket places it), base outline, stamp's ground face, bolts
     shoe_in_pocket = affinity.translate(chelsea, pocket.bounds[0] + P.clearance - chelsea.bounds[0], 0)
     ref = stamp_shape_right if stamp_shape_right is not None else reversed_stamp(chelsea, "right", pocket=pocket)
@@ -181,7 +219,7 @@ def main(argv=None) -> int:
     holes = [Point(x, y).buffer(P.bolt / 2 + 0.25, 32) for x, y in bolt_pattern(pocket)]
     layers = {"Chelsea sole": shoe_in_pocket, "base outline": pocket.buffer(P.wall, join_style=1),
               "stamp ground face": contact, "bolt holes": unary_union(holes)}
-    pages = tile_pdf(layers, out / "outlines-1to1.pdf", placeholder=placeholder_in)
+    pages = tile_pdf(layers, out / "outlines-1to1.pdf", placeholder=placeholder_in, foot="RIGHT foot")
     report["pdf"] = {"file": "outlines-1to1.pdf", "pages": pages}
     print(f"  outlines-1to1.pdf: {pages} sheets", flush=True)
 
