@@ -10,3 +10,5 @@ pypdf>=4,<6
 pytest>=8
 scipy>=1.10,<2
 rtree>=1.2,<2
+scikit-image>=0.22,<1
+manifold3d>=2.4,<4
