@@ -5,8 +5,9 @@ frame (heels aligned), y is mirrored for "left".
 
 Toe insert. The shell is built round the union of the shoes, so a shorter shoe leaves a gap in the
 toe cap. The insert is the cavity (inside the shell's inner skin) minus the shorter shoe dilated by
-P.clearance_g, over the toe region only, with a dovetail key on its underside. The matching slot is
-cut into the floor under the toe cap by build_galosh.
+P.clearance_g, over the toe region only, with INSERT_CLEAR to every cavity wall. It has no key: the
+closed toe cap holds it on every side but the rear and the shoe's toe closes the rear, so it can
+only come out when the shoe is out. It goes in from above, behind the cap, and slides forward.
 """
 from __future__ import annotations
 
@@ -20,7 +21,7 @@ from scipy import ndimage
 from shapely import affinity
 from skimage import measure
 
-from .mesh_ops import difference, outer_outline, union
+from .mesh_ops import outer_outline, union
 from .params import P
 from .shapes.reversed import reversed_track
 from .shell import RAMP_LEN, ShellVolume, Side, build_shell, shell_volume
@@ -29,17 +30,10 @@ from .track import TrackShape, build_track
 
 log = logging.getLogger(__name__)
 
-KEY_W = 10.0              # dovetail width at the neck (where it meets the insert), mm
-KEY_DEPTH = 4.0           # mm below the footbed
-KEY_FLANK = 60.0          # degrees from horizontal; the key widens downward, so TPU can't pull out
-KEY_CLEAR = 0.3           # per side, between key and slot
-KEY_MIN_LEN = 6.0         # a shorter key holds nothing: refuse
-KEY_BURY = 3.0            # the key runs this far up into the insert body so the union is clean
 INSERT_CLEAR = 0.5       # mm, between the insert and every wall, floor and lip of the cavity
-SLOT_BEHIND_CAP = 10.0    # the slot runs at least this far behind the toe-cap start, so the key slides in
-SLIDE_CLEAR = 1.0         # and far enough that the insert's front face stops this far behind the cap ramp, so it lifts out
+REAR_BEHIND_CAP = 10.0    # when it goes in, the insert's rear face starts at least this far behind the toe-cap start
+SLIDE_CLEAR = 1.0         # and its front face this far behind where the cap's ramp starts, so it lifts in from above
 TOE_BACK = 5.0            # the insert reaches this far behind the shoe's toe tip
-MIN_FLOOR = 3.0           # floor that must remain under the slot
 SIMPLIFY_MARGIN = 0.35    # mm, track clip inset: the track body is simplified by 0.3 mm after clipping
 NEEDS_INSERT = P.clearance_g + 1.0
 
@@ -50,7 +44,6 @@ class ToeProbe:
     tip_x: float      # x of the shoe's toe-tip surface
     y: float          # y of the probe line (mean y of the tip voxels)
     z_mid: float      # mid-height of the cavity at the tip
-    wall_low_x: float  # x of the inner toe wall just above the footbed
     shoe_occ: np.ndarray    # the shoe on the shell grid (bool)
 
 
@@ -104,8 +97,7 @@ def toe_probe(shoes: list[Shoe], side: Side, for_shoe: Shoe, pitch: float = P.pi
     if not ok.any():
         raise ValueError("no cavity at the toe tip")
     z_mid = float((zs[ok].min() + zs[ok].max()) / 2)
-    return ToeProbe(_wall_x(v, x_tip, y, z_mid) - x_tip, x_tip, y, z_mid,
-                    _wall_x(v, x_tip, y, float(v.footbed[i_tip]) + 3.0), occ)
+    return ToeProbe(_wall_x(v, x_tip, y, z_mid) - x_tip, x_tip, y, z_mid, occ)
 
 
 def _wall_x(v: ShellVolume, x0: float, y: float, z: float) -> float:
@@ -122,95 +114,12 @@ def toe_gap(shoes: list[Shoe], side: Side, for_shoe: Shoe, pitch: float = P.pitc
     return toe_probe(shoes, side, for_shoe, pitch).gap
 
 
-def _needy(shoes: list[Shoe], side: Side, pitch: float, v: ShellVolume) -> list[tuple[Shoe, ToeProbe]]:
-    if len(shoes) < 2:
-        return []
-    out = []
-    for s in shoes:
-        pr = toe_probe(shoes, side, s, pitch, v)
-        if pr.gap > NEEDS_INSERT:
-            out.append((s, pr))
-    return out
-
-
-# ---- the dovetail ---------------------------------------------------------------------
-
-def _dovetail(x0: float, x1: float, y: float, z_neck: float, grow: float, top: float) -> trimesh.Trimesh:
-    """Convex prism along x: narrow (KEY_W + 2*grow wide) at z_neck, widening downward at 60 degrees
-    to KEY_DEPTH + grow below it, running `top` up from the neck at neck width."""
-    t = 1.0 / np.tan(np.radians(KEY_FLANK))
-    hw = KEY_W / 2 + grow / np.sin(np.radians(KEY_FLANK))     # perpendicular offset -> horizontal
-    d = KEY_DEPTH + grow
-    zb = z_neck - d
-    trap = [(y - hw - d * t, zb), (y + hw + d * t, zb), (y + hw, z_neck), (y - hw, z_neck)]
-    out = trimesh.convex.convex_hull(np.array([(x, py, pz) for x in (x0, x1) for py, pz in trap]))
-    if top > 0:
-        blk = [(y - hw, z_neck), (y + hw, z_neck), (y - hw, z_neck + top), (y + hw, z_neck + top)]
-        out = union(out, trimesh.convex.convex_hull(np.array([(x, py, pz) for x in (x0, x1) for py, pz in blk])))
-    return out
-
-
-@dataclass
-class KeyPlan:
-    x0: float
-    x1: float
-    y: float
-    z_neck: float
-    front: float = 0.0       # x of the insert's front face (about the inner toe wall)
-
-
-def _key_plan(v: ShellVolume, pr: ToeProbe) -> KeyPlan:
-    x0 = pr.tip_x + P.clearance_g + 1.0
-    x1 = pr.wall_low_x - 2.0
-    if x1 - x0 < KEY_MIN_LEN:
-        raise ValueError(f"toe gap {pr.gap:.1f} mm leaves a {x1 - x0:.1f} mm key, under {KEY_MIN_LEN} mm")
-    cols = np.nonzero((v.origin[0] + np.arange(len(v.footbed)) * v.pitch >= x0 - v.pitch)
-                      & (v.origin[0] + np.arange(len(v.footbed)) * v.pitch <= x1 + v.pitch))[0]
-    z_neck = float(v.footbed[cols].max())
-    if z_neck - (KEY_DEPTH + KEY_CLEAR) < MIN_FLOOR:
-        raise ValueError(f"slot would leave {z_neck - KEY_DEPTH - KEY_CLEAR:.1f} mm of floor, under {MIN_FLOOR}")
-    return KeyPlan(x0, x1, pr.y, z_neck, pr.wall_low_x)
-
-
-def _plans(shoes: list[Shoe], side: Side, pitch: float, v: ShellVolume):
-    return [(s, pr, _key_plan(v, pr)) for s, pr in _needy(shoes, side, pitch, v)]
-
-
-def toe_key(shoes: list[Shoe], side: Side, for_shoe: Shoe, pitch: float = P.pitch) -> trimesh.Trimesh | None:
-    """The dovetail on its own (neck to bottom, 4 mm), or None when for_shoe needs no insert."""
-    v = shell_volume(shoes, side, pitch)
-    pr = toe_probe(shoes, side, for_shoe, pitch, v)
-    if pr.gap <= NEEDS_INSERT:
-        return None
-    k = _key_plan(v, pr)
-    return _dovetail(k.x0, k.x1, k.y, k.z_neck, 0.0, 0.0)
-
-
-def toe_slot(shoes: list[Shoe], side: Side, pitch: float = P.pitch) -> trimesh.Trimesh | None:
-    """The cutter for the slot in the toe-cap floor (key + KEY_CLEAR per side), the union of the
-    slots of every shoe that needs an insert; None when none does."""
-    v = shell_volume(shoes, side, pitch)
-    return _slot(_plans(shoes, side, pitch, v), v.x_cap)
-
-
-def slide_travel(k: KeyPlan, x_cap: float) -> float:
-    """How far (mm, rearward) the insert slides: at least until its rear key end is SLOT_BEHIND_CAP
-    behind the toe-cap start, and until its front face is SLIDE_CLEAR behind where the cap's ramp
-    starts, so that it can then be lifted out through the open top."""
-    return max(k.front - (x_cap - RAMP_LEN - SLIDE_CLEAR), k.x0 - (x_cap - SLOT_BEHIND_CAP), 0.0)
-
-
-def _slot(plans, x_cap: float) -> trimesh.Trimesh | None:
-    # the slot runs rearward the whole slide: where the footbed falls below the slot bottom it cuts
-    # nothing, so the key slides out of it there
-    cutters = [_dovetail(k.x0 - slide_travel(k, x_cap) - KEY_CLEAR, k.x1 + KEY_CLEAR, k.y, k.z_neck,
-                         KEY_CLEAR, 1.0) for _, _, k in plans]
-    if not cutters:
-        return None
-    out = cutters[0]
-    for c in cutters[1:]:
-        out = union(out, c)
-    return out
+def slide_travel(insert: trimesh.Trimesh, x_cap: float) -> float:
+    """How far (mm, rearward) from its seat the insert starts when it is put in: its rear face at
+    least REAR_BEHIND_CAP behind the toe-cap start and its front face SLIDE_CLEAR behind where the
+    cap's ramp starts (the point from which it can be lifted out through the open top)."""
+    return max(insert.bounds[1][0] - (x_cap - RAMP_LEN - SLIDE_CLEAR),
+               insert.bounds[0][0] - (x_cap - REAR_BEHIND_CAP), 0.0)
 
 
 # ---- the insert -------------------------------------------------------------------------
@@ -231,13 +140,12 @@ def _mesh_voxels(vol: np.ndarray, v: ShellVolume) -> trimesh.Trimesh:
 
 
 def build_toe_insert(shoes: list[Shoe], side: Side, for_shoe: Shoe, pitch: float = P.pitch) -> trimesh.Trimesh | None:
-    """Cavity minus for_shoe dilated by clearance, over the toe cap, plus the dovetail key.
-    None when the toe gap is at most clearance + 1 mm."""
+    """Cavity minus for_shoe dilated by clearance, over the toe cap, with INSERT_CLEAR to the cavity
+    walls. None when the toe gap is at most clearance + 1 mm."""
     v = shell_volume(shoes, side, pitch)
     pr = toe_probe(shoes, side, for_shoe, pitch, v)
     if pr.gap <= NEEDS_INSERT:
         return None
-    k = _key_plan(v, pr)
     p = v.pitch
     nx = v.shell.shape[0]
     xs = v.origin[0] + np.arange(nx) * p
@@ -255,27 +163,20 @@ def build_toe_insert(shoes: list[Shoe], side: Side, for_shoe: Shoe, pitch: float
         body = lab == (int(np.argmax(sizes)) + 1)
         log.info("toe insert: dropped %d thin pieces", n - 1)
     insert = _mesh_voxels(body, v)
-    key = _dovetail(k.x0, k.x1, k.y, k.z_neck, 0.0, KEY_BURY)
-    out = union(insert, key)
-    assert out.is_watertight and out.volume > 0, "toe insert is not watertight"
-    return out
+    assert insert.is_watertight and insert.volume > 0, "toe insert is not watertight"
+    return insert
 
 
 # ---- the galosh ---------------------------------------------------------------------------
 
 def build_galosh(shoes: list[Shoe], side: Side, track: TrackShape | None = None,
                  pitch: float = P.pitch) -> trimesh.Trimesh:
-    """union(shell, track), with the toe-insert slot cut when any shoe needs an insert.
+    """union(shell, track).
 
     Default track: the first (Chelsea) shoe's outline, reversed. Its outline is moved into the union
     frame by its heel_shift; reversed_track turns and mirrors it itself and works in a frame centred
     on its bbox, so the clip outline and the finished track move by that centre."""
-    v = shell_volume(shoes, side, pitch)
     shell = build_shell(shoes, side, pitch)
-    slot = _slot(_plans(shoes, side, pitch, v), v.x_cap) if len(shoes) > 1 else None
-    if slot is not None:
-        shell = difference(shell, slot)
-        assert shell.is_watertight and len(shell.split(only_watertight=False)) == 1, "slot split the shell"
     outer = outer_outline(shell)
     if track is not None:
         body = build_track(track, outer)
