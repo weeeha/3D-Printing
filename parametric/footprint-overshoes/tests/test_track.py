@@ -136,3 +136,10 @@ def test_concave_draft_is_watertight_with_matching_bottom(monkeypatch, force_ste
     assert bottom == pytest.approx(L_SHAPE.area, rel=0.05)
     top = sum(p.area for p in section(m, -0.1))
     assert top > bottom * 1.3
+
+
+def test_prism_ignores_repeated_vertices():
+    from shapely.geometry import Polygon
+    from overshoe.track import _prism
+    poly = Polygon([(0, 0), (10, 0), (10, 1e-14), (10, 10), (0, 10)])    # a 1e-14 mm edge
+    assert _prism(poly, 0.0, 2.0).val().Volume() == pytest.approx(200.0, rel=1e-6)

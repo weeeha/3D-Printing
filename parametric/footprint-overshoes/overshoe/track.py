@@ -39,11 +39,24 @@ def _polys(geom) -> list[Polygon]:
     return [g for g in getattr(geom, "geoms", [geom]) if not g.is_empty and g.area > 0]
 
 
+def _dedupe(coords, tol: float = 1e-6) -> list[tuple[float, float]]:
+    """Ring points without consecutive repeats (shapely intersections leave 1e-14 mm edges that
+    make OpenCascade fail with 'No geometry')."""
+    pts = [tuple(c[:2]) for c in list(coords)[:-1]]
+    out = [pts[0]]
+    for q in pts[1:]:
+        if math.hypot(q[0] - out[-1][0], q[1] - out[-1][1]) > tol:
+            out.append(q)
+    if len(out) > 1 and math.hypot(out[0][0] - out[-1][0], out[0][1] - out[-1][1]) <= tol:
+        out.pop()
+    return out
+
+
 def _prism(poly: Polygon, z0: float, z1: float) -> cq.Workplane:
     """Polygon (holes kept) extruded from z0 to z1."""
-    wp = cq.Workplane("XY").workplane(offset=z0).polyline(list(poly.exterior.coords)[:-1]).close()
+    wp = cq.Workplane("XY").workplane(offset=z0).polyline(_dedupe(poly.exterior.coords)).close()
     for ring in poly.interiors:
-        wp = wp.polyline(list(ring.coords)[:-1]).close()
+        wp = wp.polyline(_dedupe(ring.coords)).close()
     return wp.extrude(z1 - z0)
 
 
