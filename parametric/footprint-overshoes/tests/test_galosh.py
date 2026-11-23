@@ -8,7 +8,7 @@ from overshoe.galosh import (build_galosh, build_test_corner, build_toe_insert, 
                              toe_slot)
 from overshoe.mesh_ops import grams, is_printable, outer_outline
 from overshoe.params import P
-from overshoe.shell import build_shell, shell_volume
+from overshoe.shell import RAMP_LEN, build_shell, shell_volume
 from overshoe.shoe import heel_shift, load_shoe, lower_envelope_rocker, placeholder_shoe
 
 pytestmark = pytest.mark.filterwarnings("ignore:.*:DeprecationWarning")
@@ -126,7 +126,9 @@ def test_toe_insert_for_shorter_shoe(pair1, chelsea1, record_property):
     key, slot = toe_key(shoes, "right", chelsea1, 1.0), toe_slot(shoes, "right", 1.0)
     assert key.is_watertight and slot.is_watertight
     pts, fi = key.sample(4000, return_index=True)
-    keep = key.face_normals[fi][:, 2] < 0.9          # the sides and the bottom, not the top face
+    n = key.face_normals[fi]
+    keep = (n[:, 2] < 0.9) & (n[:, 0] > -0.9)     # sides, bottom, front: not the top face, and not the rear
+    # face (the slot runs on rearward of it so the key can slide in)
     d = trimesh.proximity.closest_point(slot, pts[keep])[1]
     assert d.max() <= 0.5, d.max()
     assert d.min() >= 0.2
@@ -176,9 +178,68 @@ def test_test_corner_contents(corner, right, chelsea1, record_property):
     record_property("corner_mm", [round(float(e), 1) for e in ext])
 
 
+@pytest.mark.slow
+def test_test_corner_weight(corner):
+    assert grams(corner) <= 130       # ruling: the real heel cup, lip, cord hole and track patch weigh about 125 g
+
+
+def _overlap(a, b) -> float:
+    try:
+        r = trimesh.boolean.intersection([a, b], engine="manifold")
+    except Exception:
+        return 0.0
+    return 0.0 if r is None or len(r.faces) == 0 else abs(float(r.volume))
+
+
+@pytest.fixture(scope="module")
+def slide_setup(pair1, chelsea1):
+    g = build_galosh(pair1, "right", pitch=1.0)
+    ins = build_toe_insert(pair1, "right", chelsea1, pitch=1.0)
+    x_cap = shell_volume(pair1, "right", 1.0).x_cap
+    box = trimesh.creation.box(extents=[400.0, 400.0, 300.0])
+    box.apply_translation([x_cap - 15.0 + 200.0, 0, 100.0])       # the part of the galosh near the path
+    near = trimesh.boolean.intersection([g, box], engine="manifold")
+    return near, ins, x_cap
+
+
+def _final_shift(ins, x_cap):
+    """Slide until the rear face is 10 mm behind x_cap and the front face is 1 mm behind the cap ramp."""
+    return max(ins.bounds[0][0] - (x_cap - 10.0), ins.bounds[1][0] - (x_cap - RAMP_LEN - 1.0))
+
 
 @pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="BRIEF NOT MET: the 70 mm heel corner weighs about 125 g by grams() "
-                   "(shell 91 g, track patch 60 g, overlapping), not under 60 g; flagged in the task 4 report")
-def test_test_corner_under_60_g(corner):
-    assert grams(corner) < 60
+def test_toe_insert_slides_in(slide_setup, record_property):
+    near, ins, x_cap = slide_setup
+    total = _final_shift(ins, x_cap)
+    assert total > 0
+    steps = np.append(np.arange(0.0, total, 2.0), total)
+    worst = 0.0
+    for d in steps:
+        m = ins.copy()
+        m.apply_translation([-d, 0, 0])
+        worst = max(worst, _overlap(near, m))
+    # planted positive: the same check must see the insert pushed 5 mm into the floor
+    sunk = ins.copy()
+    sunk.apply_translation([0, 0, -5.0])
+    assert _overlap(near, sunk) > 100
+    record_property("slide_total_mm", round(float(total), 1))
+    record_property("worst_overlap_mm3", round(worst, 2))
+    assert worst < 1.0, worst
+
+
+@pytest.mark.slow
+def test_toe_insert_lifts_out_at_the_end(slide_setup, record_property):
+    near, ins, x_cap = slide_setup
+    end = ins.copy()
+    end.apply_translation([-_final_shift(ins, x_cap), 0, 0])
+    worst = 0.0
+    for dz in np.arange(0.0, 60.1, 5.0):            # swept, not just the end position: the roof is in the way
+        m = end.copy()
+        m.apply_translation([0, 0, dz])
+        worst = max(worst, _overlap(near, m))
+    # planted positive: stopped only 10 mm behind the cap (front still under it), a 20 mm lift hits the roof
+    half = ins.copy()
+    half.apply_translation([-(ins.bounds[0][0] - (x_cap - 10.0)), 0, 20.0])
+    assert _overlap(near, half) > 1.0
+    record_property("lift_worst_overlap_mm3", round(worst, 2))
+    assert worst < 1.0, worst

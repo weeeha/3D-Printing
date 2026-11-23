@@ -23,7 +23,7 @@ from skimage import measure
 from .mesh_ops import difference, outer_outline, union
 from .params import P
 from .shapes.reversed import reversed_track
-from .shell import ShellVolume, Side, build_shell, shell_volume
+from .shell import RAMP_LEN, ShellVolume, Side, build_shell, shell_volume
 from .shoe import Shoe, heel_shift, union_occupancy
 from .track import TrackShape, build_track
 
@@ -34,7 +34,10 @@ KEY_DEPTH = 4.0           # mm below the footbed
 KEY_FLANK = 60.0          # degrees from horizontal; the key widens downward, so TPU can't pull out
 KEY_CLEAR = 0.3           # per side, between key and slot
 KEY_MIN_LEN = 6.0         # a shorter key holds nothing: refuse
-KEY_BURY = 2.0            # the key runs this far up into the insert body so the union is clean
+KEY_BURY = 3.0            # the key runs this far up into the insert body so the union is clean
+INSERT_CLEAR = 0.5       # mm, between the insert and every wall, floor and lip of the cavity
+SLOT_BEHIND_CAP = 10.0    # the slot runs at least this far behind the toe-cap start, so the key slides in
+SLIDE_CLEAR = 1.0         # and far enough that the insert's front face stops this far behind the cap ramp, so it lifts out
 TOE_BACK = 5.0            # the insert reaches this far behind the shoe's toe tip
 MIN_FLOOR = 3.0           # floor that must remain under the slot
 SIMPLIFY_MARGIN = 0.35    # mm, track clip inset: the track body is simplified by 0.3 mm after clipping
@@ -153,6 +156,7 @@ class KeyPlan:
     x1: float
     y: float
     z_neck: float
+    front: float = 0.0       # x of the insert's front face (about the inner toe wall)
 
 
 def _key_plan(v: ShellVolume, pr: ToeProbe) -> KeyPlan:
@@ -165,7 +169,7 @@ def _key_plan(v: ShellVolume, pr: ToeProbe) -> KeyPlan:
     z_neck = float(v.footbed[cols].max())
     if z_neck - (KEY_DEPTH + KEY_CLEAR) < MIN_FLOOR:
         raise ValueError(f"slot would leave {z_neck - KEY_DEPTH - KEY_CLEAR:.1f} mm of floor, under {MIN_FLOOR}")
-    return KeyPlan(x0, x1, pr.y, z_neck)
+    return KeyPlan(x0, x1, pr.y, z_neck, pr.wall_low_x)
 
 
 def _plans(shoes: list[Shoe], side: Side, pitch: float, v: ShellVolume):
@@ -186,12 +190,21 @@ def toe_slot(shoes: list[Shoe], side: Side, pitch: float = P.pitch) -> trimesh.T
     """The cutter for the slot in the toe-cap floor (key + KEY_CLEAR per side), the union of the
     slots of every shoe that needs an insert; None when none does."""
     v = shell_volume(shoes, side, pitch)
-    return _slot(_plans(shoes, side, pitch, v))
+    return _slot(_plans(shoes, side, pitch, v), v.x_cap)
 
 
-def _slot(plans) -> trimesh.Trimesh | None:
-    cutters = [_dovetail(k.x0 - KEY_CLEAR, k.x1 + KEY_CLEAR, k.y, k.z_neck, KEY_CLEAR, 1.0)
-               for _, _, k in plans]
+def slide_travel(k: KeyPlan, x_cap: float) -> float:
+    """How far (mm, rearward) the insert slides: at least until its rear key end is SLOT_BEHIND_CAP
+    behind the toe-cap start, and until its front face is SLIDE_CLEAR behind where the cap's ramp
+    starts, so that it can then be lifted out through the open top."""
+    return max(k.front - (x_cap - RAMP_LEN - SLIDE_CLEAR), k.x0 - (x_cap - SLOT_BEHIND_CAP), 0.0)
+
+
+def _slot(plans, x_cap: float) -> trimesh.Trimesh | None:
+    # the slot runs rearward the whole slide: where the footbed falls below the slot bottom it cuts
+    # nothing, so the key slides out of it there
+    cutters = [_dovetail(k.x0 - slide_travel(k, x_cap) - KEY_CLEAR, k.x1 + KEY_CLEAR, k.y, k.z_neck,
+                         KEY_CLEAR, 1.0) for _, _, k in plans]
     if not cutters:
         return None
     out = cutters[0]
@@ -232,7 +245,10 @@ def build_toe_insert(shoes: list[Shoe], side: Side, for_shoe: Shoe, pitch: float
     cavity = (v.sd <= P.clearance_g) & ~v.shell & (zc[None, None, :] > v.footbed[:, None, None])
     cavity &= (xs >= max(pr.tip_x - TOE_BACK, v.x_cap))[:, None, None]
     near = ndimage.distance_transform_edt(~pr.shoe_occ, sampling=p) - p / 2 <= P.clearance_g
-    body = cavity & ~near
+    # INSERT_CLEAR to every wall, the floor, the roof and the lip: voxel centres at least
+    # INSERT_CLEAR + p from any shell voxel centre (the surfaces sit p/2 beyond each centre)
+    away = ndimage.distance_transform_edt(~v.shell, sampling=p) >= INSERT_CLEAR + p
+    body = cavity & ~near & away
     lab, n = ndimage.label(body)
     if n > 1:
         sizes = ndimage.sum(body, lab, range(1, n + 1))
@@ -256,7 +272,7 @@ def build_galosh(shoes: list[Shoe], side: Side, track: TrackShape | None = None,
     on its bbox, so the clip outline and the finished track move by that centre."""
     v = shell_volume(shoes, side, pitch)
     shell = build_shell(shoes, side, pitch)
-    slot = _slot(_plans(shoes, side, pitch, v)) if len(shoes) > 1 else None
+    slot = _slot(_plans(shoes, side, pitch, v), v.x_cap) if len(shoes) > 1 else None
     if slot is not None:
         shell = difference(shell, slot)
         assert shell.is_watertight and len(shell.split(only_watertight=False)) == 1, "slot split the shell"
