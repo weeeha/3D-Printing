@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+import logging
 import warnings
 
 import numpy as np
@@ -17,6 +18,7 @@ from skimage import measure
 from .params import P
 from .shoe import Shoe, lower_envelope_rocker, union_occupancy
 
+log = logging.getLogger(__name__)
 Side = Literal["right", "left"]
 RAMP_LEN = 6.0                      # mm of x over which the cut rises into the toe cap
 RAMP_RISE = RAMP_LEN * np.tan(np.radians(60.0))
@@ -30,7 +32,7 @@ def footbed_z(x, rocker) -> np.ndarray:
 
 def cut_height(x, length: float, x_heel: float) -> np.ndarray:
     """Wall height above the local footbed. 45 mm to f=0.25, linear to 30 mm at 0.40, 30 mm
-    to 0.62, then a 60 degree ramp rising over 6 mm of x, then +inf (toe cap)."""
+    to toe_cap_f (0.73), then a 60 degree ramp rising over 6 mm of x, then +inf (toe cap)."""
     x = np.asarray(x, float)
     f = (x - x_heel) / length
     h = np.interp(f, [0.25, 0.40], [P.heel_h, P.side_h])
@@ -45,12 +47,31 @@ class ShellVolume:
     shell: np.ndarray        # bool voxels of the shell (with floor and cord holes)
     shoe: np.ndarray         # bool voxels of the lifted union of shoes
     sd: np.ndarray           # signed distance to the shoe surface (mm)
-    origin: np.ndarray       # world position of voxel (0,0,0) before the mesh shift
+    origin: np.ndarray       # x, y of voxel (0,0,0)'s centre; z is 0 (voxel k spans z = k*p to (k+1)*p)
     pitch: float
     x_heel: float
     length: float
     cut_z: np.ndarray        # (nx,) cut height in z per x column (inf over the toe cap)
     footbed: np.ndarray      # (nx,) footbed z per x column
+    x_cap: float             # x of the first toe-cap column (the cap's rear edge)
+
+    # One z convention for the field and the mesh: voxel k spans z = k*pitch .. (k+1)*pitch, so its
+    # centre is z_centres[k] and the mesh floor underside is z=0. x and y use voxel centres
+    # at origin + i*pitch (faces half a voxel either side).
+    @property
+    def z_centres(self) -> np.ndarray:
+        return (np.arange(self.shell.shape[2]) + 0.5) * self.pitch
+
+    def index_of(self, points) -> np.ndarray:
+        """Fractional voxel index (i, j, k), as (3, n), of mesh-frame points."""
+        q = np.atleast_2d(np.asarray(points, float))
+        return np.stack([(q[:, 0] - self.origin[0]) / self.pitch,
+                         (q[:, 1] - self.origin[1]) / self.pitch,
+                         q[:, 2] / self.pitch - 0.5])
+
+    def sd_at(self, points) -> np.ndarray:
+        """Signed distance (mm, negative inside the shoe) at mesh-frame points."""
+        return ndimage.map_coordinates(self.sd, self.index_of(points), order=1, mode="nearest")
 
 
 def shell_volume(shoes: list[Shoe], side: Side, pitch: float = P.pitch) -> ShellVolume:
@@ -76,11 +97,11 @@ def shell_volume(shoes: list[Shoe], side: Side, pitch: float = P.pitch) -> Shell
     del out, inn
 
     xs = origin[0] + np.arange(shape[0]) * p
-    zs = origin[2] + np.arange(shape[2]) * p
+    zs = (np.arange(shape[2]) + 0.5) * p
     xo = np.nonzero(shoe.any(axis=(1, 2)))[0]
     x_heel = float(xs[xo.min()])
     length = float((xo.max() - xo.min() + 1) * p)
-    fb = footbed_z(xs - 0.0, rocker)
+    fb = footbed_z(xs, rocker)
     ch = cut_height(xs, length, x_heel)
     cut_z = fb + ch
     zc = zs[None, None, :]
@@ -91,13 +112,21 @@ def shell_volume(shoes: list[Shoe], side: Side, pitch: float = P.pitch) -> Shell
     # so the ledge is self-supporting when printed sole-down)
     t = np.clip(1.0 - (cut_z[:, None, None] - zc) / P.lip_band, 0.0, 1.0)
     t = np.where(np.isfinite(cut_z)[:, None, None], t, 0.0)
+    # toe cap: its rear face is part of the opening edge, so over the first lip_band of x past the
+    # ramp top the same taper runs along x (the cap's rear edge grips the instep)
+    x_cap = float(xs[np.isinf(cut_z)].min())      # first toe-cap column
+    tx = np.clip(1.0 - (xs - x_cap) / P.lip_band, 0.0, 1.0)
+    t = np.maximum(t, np.where(np.isinf(cut_z), tx, 0.0)[:, None, None])
+    if p > 1.0:     # sd steps are coarser than the 1 mm lip: skip it
+        log.warning("pitch %.1f > 1: the lip is skipped (it is modelled only at pitch <= 1)", p)
+        t = np.zeros_like(t)
     inner = P.clearance_g - P.lip_in * t
     shell = (sd > inner) & (sd <= outer) & below_cut
 
     # floor slab: under the footprint of everything the ring covers, up to the footbed
     region = (sd <= outer) & below_cut
     foot2d = ndimage.binary_fill_holes(region.any(axis=2))
-    slab = foot2d[:, :, None] & (zc <= fb[:, None, None] - p / 2 + 1e-9) & ~shoe
+    slab = foot2d[:, :, None] & (zc <= fb[:, None, None] + 1e-9) & ~shoe
     shell |= slab
 
     # cord holes: cylinders along Y through both walls
@@ -105,10 +134,12 @@ def shell_volume(shoes: list[Shoe], side: Side, pitch: float = P.pitch) -> Shell
     zcen = float(footbed_z(xc, rocker)) + P.cord_z
     hole = ((xs[:, None] - xc) ** 2 + (zs[None, :] - zcen) ** 2) <= (P.cord_d / 2) ** 2
     shell &= ~hole[:, None, :]
-    return ShellVolume(shell, shoe, sd, origin, p, x_heel, length, cut_z, fb)
+    return ShellVolume(shell, shoe, sd, origin, p, x_heel, length, cut_z, fb, x_cap)
 
 
 def build_shell(shoes: list[Shoe], side: Side, pitch: float = P.pitch) -> trimesh.Trimesh:
+    """Watertight shell mesh; z=0 is the floor underside. The in-turned lip is modelled only at
+    pitch <= 1 (at pitch 2 the signed distance steps by 2 mm, so it is skipped with a log warning)."""
     v = shell_volume(shoes, side, pitch)
     p = v.pitch
     vol = np.pad(v.shell, 1)           # one empty layer on every side: closed at the grid border
@@ -117,12 +148,14 @@ def build_shell(shoes: list[Shoe], side: Side, pitch: float = P.pitch) -> trimes
         verts, faces, _, _ = measure.marching_cubes(vol.astype(np.float32), 0.5, spacing=(p, p, p),
                                                     allow_degenerate=False)
     verts = verts - p + v.origin       # undo the pad, move to world
-    verts[:, 2] += p / 2               # the floor bottom surface sits half a voxel below z=0: put it on 0
+    verts[:, 2] += p / 2               # voxel k spans k*p..(k+1)*p: floor underside on z=0
     m = trimesh.Trimesh(verts, faces, process=True)
     trimesh.smoothing.filter_taubin(m, iterations=3)
     m.fix_normals()
     parts = m.split(only_watertight=False)
-    m = max(parts, key=lambda c: len(c.faces))
+    m = max(parts, key=lambda c: abs(c.volume))
+    total = sum(abs(c.volume) for c in parts)
+    assert abs(m.volume) >= 0.99 * total, f"shell split: largest piece holds {abs(m.volume) / total:.3f} of the volume"
     assert m.is_watertight, "shell mesh is not watertight"
     return m
 
