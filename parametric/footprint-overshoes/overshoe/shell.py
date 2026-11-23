@@ -125,3 +125,20 @@ def build_shell(shoes: list[Shoe], side: Side, pitch: float = P.pitch) -> trimes
     m = max(parts, key=lambda c: len(c.faces))
     assert m.is_watertight, "shell mesh is not watertight"
     return m
+
+
+def toe_cap_overhang_area(shell: trimesh.Trimesh, rocker=None, x_heel: float | None = None,
+                          length: float | None = None) -> float:
+    """mm2 of downward-facing shell surface steeper than 45 degrees from vertical (normal z below
+    -sin 45), above footbed + 20 mm, inside the toe-cap x range (needs supports when printed
+    sole-down). x_heel and length default to the shoe extent implied by the shell bounds
+    (inset by clearance + wall); rocker defaults to a flat footbed at P.floor."""
+    lo, hi = shell.bounds[:, 0]
+    inset = P.clearance_g + P.wall_g
+    x_heel = lo + inset if x_heel is None else x_heel
+    length = (hi - lo - 2 * inset) if length is None else length
+    c = shell.triangles_center
+    fb = P.floor if rocker is None else footbed_z(c[:, 0], rocker)
+    sel = ((shell.face_normals[:, 2] < -np.sin(np.radians(45.0)))
+           & (c[:, 2] > fb + 20.0) & (c[:, 0] >= x_heel + P.toe_cap_f * length))
+    return float(shell.area_faces[sel].sum())

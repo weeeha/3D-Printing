@@ -19,7 +19,7 @@ class Params:
     wall_g: float = 2.5
     heel_h: float = 45.0
     side_h: float = 30.0
-    toe_cap_f: float = 0.62
+    toe_cap_f: float = 0.73
     lip_in: float = 3.0
     lip_band: float = 5.0
     cord_d: float = 4.0

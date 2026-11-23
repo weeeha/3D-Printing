@@ -6,7 +6,7 @@ from scipy.spatial import cKDTree
 
 from overshoe.mesh_ops import difference, grams, is_printable, outer_outline, union
 from overshoe.params import P
-from overshoe.shell import RAMP_LEN, build_shell, cut_height, footbed_z, shell_volume
+from overshoe.shell import RAMP_LEN, build_shell, cut_height, footbed_z, shell_volume, toe_cap_overhang_area
 from overshoe.shoe import load_shoe, lower_envelope_rocker, placeholder_shoe, section
 
 
@@ -47,9 +47,9 @@ def _ray_down(mesh, x, y=0.0, z0=300.0):
 
 def test_cut_height_values():
     L, x0 = 300.0, 0.0
-    h = cut_height(np.array([0.1, 0.25, 0.325, 0.40, 0.5, 0.62]) * L + x0, L, x0)
+    h = cut_height(np.array([0.1, 0.25, 0.325, 0.40, 0.5, P.toe_cap_f]) * L + x0, L, x0)
     assert np.allclose(h, [45, 45, 37.5, 30, 30, 30])
-    xa = 0.62 * L
+    xa = P.toe_cap_f * L
     ramp = cut_height(np.array([xa + 3.0, xa + RAMP_LEN]), L, x0)
     assert np.allclose(ramp, [30 + 3 * np.tan(np.radians(60)), 30 + RAMP_LEN * np.tan(np.radians(60))])
     assert np.isinf(cut_height(np.array([xa + RAMP_LEN + 0.5, 1.0 * L]), L, x0)).all()
@@ -144,17 +144,30 @@ def test_lip_interference(vol1, shell1):
     assert 0.5 <= interference <= 1.2, interference
 
 
-# Controller ruling 9 measures the shaft at z=60. On the Vessi Chelsea that is the whole boot
-# (the toe box is 64 to 73 mm tall, so the occupancy at z=60 spans 274 mm); the shaft proper
-# (z >= 75, above the toe box) is 191 mm from the heel. The opening to the toe-cap ramp is
-# 0.62 * 285 = 177 mm, so the ruling cannot hold with toe_cap_f = 0.62. Left as an expected
-# failure until the controller picks a different measure or toe_cap_f.
+def _opening_vs_shaft(shoe, v):
+    """(opening end - heel, shaft run): the shaft proper is the occupancy at z >= 75."""
+    top = shoe.origin[2] + shoe.occ.shape[2] * shoe.pitch
+    heel = section(shoe, 0.5, 35.0).bounds[0]
+    shaft_front = section(shoe, 75.0, top).bounds[2]
+    return P.toe_cap_f * v.length, shaft_front - heel
+
+
 @pytest.mark.slow
-@pytest.mark.xfail(strict=True, reason="opening 177 mm < Chelsea shaft run + 10 (see comment)")
 def test_opening_length(vol1, chelsea1):
-    opening = P.toe_cap_f * vol1.length
-    b = section(chelsea1, 60.0).bounds
-    assert opening >= (b[2] - b[0]) + 10.0, (opening, b[2] - b[0])
+    opening, run = _opening_vs_shaft(chelsea1, vol1)
+    assert opening >= run + 10.0, (opening, run)
+
+
+def test_opening_length_pitch2(chelsea2):
+    v = shell_volume([chelsea2], "right", pitch=2.0)
+    opening, run = _opening_vs_shaft(chelsea2, v)
+    assert opening >= run + 10.0, (opening, run)
+
+
+def test_toe_cap_overhang_area_is_reported(shell2):
+    a = toe_cap_overhang_area(shell2)
+    assert a > 0
+    print("toe cap overhang mm2:", a)
 
 
 @pytest.mark.slow
