@@ -95,3 +95,47 @@ def test_one_hundred_mm_outline_measures_283_pt(tmp_path):
     tile_pdf({"ruler": box(10, 10, 110, 40)}, tmp_path / "m.pdf")
     xs = [x for x, _ in _paths(pypdf.PdfReader(tmp_path / "m.pdf").pages[0])[0]]
     assert max(xs) - min(xs) == pytest.approx(283.46, abs=0.5)
+
+
+from tests.helpers import pdf_sheets, square_touches_paths  # noqa: E402
+
+
+def test_check_square_sits_in_free_space_on_every_sheet(tmp_path):
+    # the top-left corner of sheet 1 is drawn on, so the square must move to a free corner
+    n = tile_pdf({"raptor": box(0, 0, 390, 300), "inner": box(30, 30, 120, 120)}, tmp_path / "r.pdf")
+    sheets = pdf_sheets(tmp_path / "r.pdf")
+    assert len(sheets) == n >= 4
+    for k, s in enumerate(sheets):
+        assert not square_touches_paths(s), f"sheet {k + 1}: check square touches a drawn path"
+        assert not s["dashed"]
+        assert s["area"].buffer(0.01).contains(s["square"])
+
+
+def test_check_square_goes_dashed_and_light_when_no_corner_is_free(tmp_path):
+    from overshoe.preview_pdf import CHECK, place_check_square
+    from shapely.geometry import LineString
+    rings = [LineString([(x, -50), (x, 250)]) for x in range(0, 200, 20)]    # hatching under every corner
+    left, bottom, free = place_check_square(rings, 0, 0, 180, 180)
+    assert free is False and (left, bottom) in {(0, 80), (80, 80), (0, 0), (80, 0)}
+    tile_pdf({"hatch": box(0, 0, 3, 3), "h2": box(3, 0, 6, 3)}, tmp_path / "ok.pdf")
+    assert pdf_sheets(tmp_path / "ok.pdf")[0]["dashed"] is False
+    from overshoe import preview_pdf as pp
+    hatch = {f"s{i}": box(i * 18, 0, i * 18 + 3, 400) for i in range(10)}    # a comb across two sheets
+    tile_pdf(hatch, tmp_path / "bad.pdf")
+    assert any(s["dashed"] for s in pdf_sheets(tmp_path / "bad.pdf"))
+
+
+def test_label_names_the_foot(tmp_path):
+    tile_pdf({"a": box(0, 0, 390, 300)}, tmp_path / "f.pdf", foot="RIGHT foot")
+    for s in pdf_sheets(tmp_path / "f.pdf"):
+        assert "RIGHT foot" in s["text"]
+
+
+def test_each_layer_colour_draws_a_path(tmp_path):
+    from overshoe.preview_pdf import COLOURS
+    layers = {n: box(10 * i, 10 * i, 10 * i + 50, 10 * i + 50) for i, n in enumerate("abcd")}
+    tile_pdf(layers, tmp_path / "c.pdf")
+    drawn = pdf_sheets(tmp_path / "c.pdf")[0]["paths"]
+    for col in COLOURS[:4]:
+        assert any(abs(c[0] - col[0]) < 0.011 and abs(c[1] - col[1]) < 0.011 and abs(c[2] - col[2]) < 0.011 and v
+                   for c, v in drawn.items()), col

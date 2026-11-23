@@ -10,7 +10,8 @@ from pathlib import Path
 
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
-from shapely.geometry import MultiPolygon, Polygon
+from shapely.geometry import LineString, MultiPolygon, Polygon, box as sbox
+from shapely.ops import unary_union
 
 from .outline import PLACEHOLDERS
 
@@ -30,6 +31,35 @@ def _polys(geom) -> list[Polygon]:
     return [g for g in getattr(geom, "geoms", []) if isinstance(g, Polygon)]
 
 
+CHECK_CLEAR = 3.0     # mm the check square keeps from every drawn path
+
+
+def _rings(outlines) -> list[LineString]:
+    return [LineString(r.coords) for g in outlines.values() for poly in _polys(g)
+            for r in [poly.exterior, *poly.interiors]]
+
+
+def place_check_square(rings: list[LineString], x0: float, y0: float, w: float, h: float):
+    """Pick the corner of the printable area (x0, y0 = its lower left, world mm) for the 100 mm check square.
+
+    Tries top-left, top-right, bottom-left, bottom-right and takes the first where the square, grown
+    by CHECK_CLEAR, meets no drawn path. If none is free, takes the corner with the least path length
+    under the square. Returns (left, bottom in world mm, free).
+    """
+    area = sbox(x0, y0, x0 + w, y0 + h)
+    paths = unary_union([r.intersection(area) for r in rings]) if rings else None
+    corners = [(x0, y0 + h - CHECK), (x0 + w - CHECK, y0 + h - CHECK), (x0, y0), (x0 + w - CHECK, y0)]
+    best = None
+    for left, bottom in corners:
+        zone = sbox(left, bottom, left + CHECK, bottom + CHECK).buffer(CHECK_CLEAR)
+        used = 0.0 if paths is None or paths.is_empty else paths.intersection(zone).length
+        if used == 0.0:
+            return left, bottom, True
+        if best is None or used < best[0]:
+            best = (used, left, bottom)
+    return best[1], best[2], False
+
+
 def _grid(width: float, height: float, w: float, h: float, overlap: float) -> tuple[int, int]:
     nx = max(1, math.ceil((width - overlap) / (w - overlap)))
     ny = max(1, math.ceil((height - overlap) / (h - overlap)))
@@ -37,11 +67,12 @@ def _grid(width: float, height: float, w: float, h: float, overlap: float) -> tu
 
 
 def tile_pdf(outlines: dict[str, Polygon | MultiPolygon], path: Path, page=letter, overlap: float = 10.0,
-             placeholder: bool | None = None) -> int:
+             placeholder: bool | None = None, foot: str = "") -> int:
     """Draw every outline at 1:1 in one shared frame, tiled over `page` sheets. Returns the page count.
 
     `placeholder` forces (or suppresses) the big PLACEHOLDER mark; by default it is on when any
-    outline is registered in `outline.PLACEHOLDERS`.
+    outline is registered in `outline.PLACEHOLDERS`. `foot` ("RIGHT foot") is printed in every sheet's label.
+    Every sheet carries a 100 mm check square in a corner free of drawn paths.
     """
     if placeholder is None:
         placeholder = any(g in PLACEHOLDERS for g in outlines.values() if isinstance(g, Polygon))
@@ -62,6 +93,7 @@ def tile_pdf(outlines: dict[str, Polygon | MultiPolygon], path: Path, page=lette
     nx, ny, pwid, phei, w, h = best
     sheet = (pwid * MM, phei * MM)
     top = maxy                       # row 1 is the top of the drawing
+    rings = _rings(outlines)
 
     c = canvas.Canvas(str(path), pagesize=sheet)
     c.setTitle("Footprint overshoes: 1:1 outlines")
@@ -91,16 +123,18 @@ def tile_pdf(outlines: dict[str, Polygon | MultiPolygon], path: Path, page=lette
                         c.drawPath(p, stroke=1, fill=0)
             c.restoreState()
 
-            # check square, dashed, top-left of the printable area
-            c.setStrokeColorRGB(0.35, 0.35, 0.35)
+            # check square in the first corner of the printable area that no path touches
+            sx, sy, free = place_check_square(rings, x0, y1 - h, w, h)
+            shade = 0.35 if free else 0.65
+            c.setStrokeColorRGB(shade, shade, shade)
             c.setLineWidth(0.6)
-            c.setDash(4, 3)
-            c.rect(MARGIN * MM, (MARGIN + h - CHECK) * MM, CHECK * MM, CHECK * MM, stroke=1, fill=0)
+            if not free:
+                c.setDash(4, 3)       # no corner is free: dashed and light, so it reads as a guide, not a drawn line
+            c.rect(px(sx), py(sy), CHECK * MM, CHECK * MM, stroke=1, fill=0)
             c.setDash()
             c.setFont("Helvetica", 7)
-            c.setFillColorRGB(0.35, 0.35, 0.35)
-            c.drawString((MARGIN + 3) * MM, (MARGIN + h - CHECK + 3) * MM,
-                         "check square: 100 x 100 mm, measure it")
+            c.setFillColorRGB(shade, shade, shade)
+            c.drawString(px(sx + 3), py(sy + CHECK - 5), "check square: 100 x 100 mm, measure it")
 
             # cut marks at the corners of the printable area
             c.setStrokeColorRGB(0, 0, 0)
@@ -117,7 +151,7 @@ def tile_pdf(outlines: dict[str, Polygon | MultiPolygon], path: Path, page=lette
                 c.drawString((MARGIN + 28 * k) * MM + 6, (MARGIN + h + 3) * MM, name[:22])
             c.setFillColorRGB(0, 0, 0)
             c.drawString((MARGIN + 6) * MM, TEXT_EDGE * MM,
-                         f"row {r + 1} of {ny}, column {col + 1} of {nx}  |  {LABEL}  |  "
+                         f"{foot + '  |  ' if foot else ''}row {r + 1} of {ny}, column {col + 1} of {nx}  |  {LABEL}  |  "
                          f"overlap {overlap:g} mm, cut on the marks")
 
             if placeholder:
