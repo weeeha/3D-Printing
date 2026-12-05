@@ -26,7 +26,7 @@ CORNER_R = 6.0
 HOLE_D, HOLE_INSET = 4.5, 11.0
 MIN_CAP = 4.5                     # printable floor for a 0.4 mm nozzle
 
-BORDER_IN, BORDER_T = 4.0, 3.2    # outer black keyline
+BORDER_IN, BORDER_T = 0.0, 3.2    # outer black keyline, on the plate edge (no white rim)
 IX = BORDER_IN + BORDER_T         # inner field origin
 IY = IX
 IW = PW - 2 * IX
@@ -121,6 +121,22 @@ def rect(x, y, w, h):
 
 def ring_rect(x, y, w, h, t):
     return rect(x, y, w, h).cut(rect(x + t, y + t, w - 2 * t, h - 2 * t))
+
+
+def rrect(x, y, w, h, r):
+    """Rectangle with rounded corners (radius r) as a planar face at z = 0."""
+    if r <= 0:
+        return rect(x, y, w, h)
+    sol = rect(x, y, w, h).extrude(V(0, 0, 1))
+    vert = [e for e in sol.Edges if abs(e.BoundBox.ZLength - 1) < 1e-6]
+    sol = sol.makeFillet(r, vert)
+    return [f for f in sol.Faces if f.BoundBox.ZMax < 1e-6][0]
+
+
+def field_face():
+    """The area inside the keyline. Its corners follow the plate's R6, so art that
+    reaches a corner (the header bands) is clipped instead of overlapping the keyline."""
+    return rrect(IX, IY, IW, IH, CORNER_R - BORDER_IN - BORDER_T)
 
 
 def disc(cx, cy, r):
@@ -276,7 +292,7 @@ class Sign:
 
 def header(sg, ytop, height, word, colour, triangle):
     """Signal-word band. colour 'Y' -> black word; 'B' -> white (unpainted) word."""
-    band = rect(IX, ytop - height, IW, height)
+    band = rect(IX, ytop - height, IW, height).common(field_face())
     knock = []
     cap = height * 0.52
     if triangle:
@@ -377,8 +393,9 @@ def footer(sg, ybottom, fine, authority):
 
 
 def frame(sg):
-    sg.add("K", ring_rect(BORDER_IN, BORDER_IN, PW - 2 * BORDER_IN,
-                          PH - 2 * BORDER_IN, BORDER_T))
+    r = CORNER_R - BORDER_IN
+    sg.add("K", rrect(BORDER_IN, BORDER_IN, PW - 2 * BORDER_IN, PH - 2 * BORDER_IN, r)
+                .cut(field_face()))
 
 
 # ---- the three signs --------------------------------------------------------

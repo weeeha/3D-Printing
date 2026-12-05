@@ -33,7 +33,9 @@ panel leads and NOTICE follows. Two related conventions are baked into the copy:
   them exactly, so the top face is flat with no fragile raised ridges.
 - **0.6 mm is exactly 3 layers at 0.2 mm** — the colour change lands on a layer boundary
   rather than mid-layer. Keep `INLAY` an integer multiple of your layer height.
-- Rounded corners R6, 3.2 mm black keyline border, four Ø4.5 mm holes for M4 screws.
+- Rounded corners R6, four Ø4.5 mm holes for M4 screws.
+- Black keyline on the plate edge, no white rim: 3.2 mm on the colour signs, 2.2 mm on the
+  two-tone ones. Its corners follow the R6 so the inlay never pokes past the rounded edge.
 
 ### The colour model
 
