@@ -79,6 +79,38 @@ A 256 × 200 mm flat plate is close to the worst case for FDM: maximum leverage 
 lift as the first layers cool. PLA or PETG rather than ABS/ASA, brim on, textured PEI
 plate, enclosure door open for PLA.
 
+## Stacked colour layers: `build_sign_layered.py`
+
+The "No clankers" icon-panel sign (`lsign_clankers_panel.3mf`) is built a different
+way, to cut filament changes. Each colour owns its own height band, printed face up:
+
+| z (mm) | Colour | What | Layers @ 0.2 |
+|---|---|---|---|
+| 0.0 – 3.0 | white | whole plate | 15 |
+| 3.0 – 3.6 | black | frame, rules, roundel, text, and the full header band | 3 |
+| 3.6 – 4.6 | yellow | header band minus triangle and letters | 5 |
+
+- **Two filament changes for the whole print**: white → black at z 3.0 and black →
+  yellow at z 3.6. The flush inlay above changes colour on every one of its top layers,
+  about 6 changes for a white / black / yellow sign.
+- The triangle and CAUTION read as black because the yellow has holes there, so they
+  sit 1.0 mm below the yellow surface. Body text and the roundel stand 0.6 mm proud of
+  the white.
+- The black under the yellow is not extra filament. In the inlay version the same
+  volume is white plate; this only changes which spool it comes from.
+- Yellow is 1.0 mm (5 layers) because yellow PLA is translucent and 0.6 mm over black
+  looks muddy.
+- Dark goes under light. Black → yellow is the expensive flush (dark to light) and
+  white → black is cheap. Yellow under black would need hidden yellow under every
+  black glyph, and its edges would show around the panel text.
+- The build asserts that yellow stands on black everywhere (nothing printed over air)
+  and that every band is a whole number of layers.
+
+Printing: import, keep the three parts as one object, assign filaments by part name
+(`base_white`, `layer_black`, `layer_yellow`), 0.2 mm layers. With only two changes the
+prime tower can be switched off. It also works without the AMS: add a pause at the
+first black layer and at the first yellow layer, and swap the spool by hand.
+
 ## Editing
 
 ```bash
