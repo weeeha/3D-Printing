@@ -62,6 +62,28 @@ def fuse_all(fs):
     return out
 
 
+def board_triangle(x0, cy, h):
+    """The safety-alert triangle exactly as the design board draws it (SVG viewBox
+    115 x 100, stroke 10, round joins), box left edge x0, centred on cy, h tall.
+    Returns (ring, mark) faces. C.alert_triangle is not used: its stem runs into the
+    ring at the apex, so the "!" fused with the outline."""
+    s = h / 100.0
+
+    def P(u, v):
+        return V(x0 + u * s, cy + (50.0 - v) * s, 0)
+
+    def poly(pts):
+        return Part.Face(Part.makePolygon([P(*p) for p in pts] + [P(*pts[0])]))
+
+    tri = poly([(57.5, 6), (109, 94), (6, 94)])
+    ring = tri.makeOffset2D(5 * s, join=0).cut(tri.makeOffset2D(-5 * s, join=2))
+    stem = poly([(51.5, 34), (63.5, 34), (61, 68), (54, 68)])
+    # the board's dot (cy 80, r 6.5) leaves 0.66 mm of yellow above the base, under
+    # two 0.4 mm lines; nudged up and trimmed so every yellow gap is >= 1 mm
+    dot = Part.Face(Part.Wire(Part.makeCircle(6.0 * s, P(57.5, 78.5), V(0, 0, 1))))
+    return ring, stem.fuse(dot)
+
+
 def compose():
     """Return (black_faces, yellow_faces, warnings) in plate millimetres."""
     warn = []
@@ -76,16 +98,22 @@ def compose():
     band = C.rect(IX, ybot, IW, HEAD_H).common(C.field_face())
     black.append(band)
 
+    # sizes and spacing copied from the board's c_header
     cap = HEAD_H * 0.52
-    side = HEAD_H * 0.66
-    gap = cap * 0.45                     # triangle and word sit together, centred
+    th = HEAD_H * 0.66 * 0.87            # triangle box height
+    tw_ = th * 1.15                      # triangle box width
+    gap = cap * 0.32
     word = "CAUTION"
     ww = C.tw(word, C.BOLD, cap)
-    group = side + gap + ww
+    group = tw_ + gap + ww
     x0 = IX + (IW - group) / 2.0
     cy = ytop - HEAD_H / 2.0
-    knock = C.alert_triangle(x0 + side / 2.0, cy, side)
-    knock += C.text_faces(word, C.BOLD, cap, x0 + side + gap, cy - cap * 0.40)
+    ring, mark = board_triangle(x0, cy, th)
+    sep = ring.distToShape(mark)[0]
+    if sep < 1.0:
+        warn.append("'!' only %.2f mm from the triangle outline" % sep)
+    knock = [ring, mark]
+    knock += C.text_faces(word, C.BOLD, cap, x0 + tw_ + gap, cy - cap * 0.40)
     yellow.append(band.cut(fuse_all(knock)))
 
     # black rule under the header, then the body

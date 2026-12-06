@@ -105,6 +105,10 @@ way, to cut filament changes. Each colour owns its own height band, printed face
   black glyph, and its edges would show around the panel text.
 - The build asserts that yellow stands on black everywhere (nothing printed over air)
   and that every band is a whole number of layers.
+- The alert triangle is the board's own drawing (`board_triangle`), not
+  `alert_triangle` from the colour script, whose "!" stem runs into the outline at the
+  apex. The dot sits slightly higher and smaller than on the board so every yellow gap
+  inside the triangle is at least 1 mm; the build warns if one drops below that.
 
 Printing: import, keep the three parts as one object, assign filaments by part name
 (`base_white`, `layer_black`, `layer_yellow`), 0.2 mm layers. With only two changes the
