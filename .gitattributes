@@ -19,3 +19,4 @@ print/leshka-mount/*.stl filter=lfs diff=lfs merge=lfs -text
 print/bike-mount/*.stl filter=lfs diff=lfs merge=lfs -text
 print/basket-fix/*.stl filter=lfs diff=lfs merge=lfs -text
 print/camera-holder/*.stl filter=lfs diff=lfs merge=lfs -text
+*.glb   filter=lfs diff=lfs merge=lfs -text

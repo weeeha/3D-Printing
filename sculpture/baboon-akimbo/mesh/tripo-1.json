@@ -1,0 +1,21 @@
+{
+  "endpoint": "tripo3d/h3.1/image-to-3d",
+  "request_id": "01a2521e-6350-7342-9275-0f1382652bf2",
+  "price": 0.6,
+  "seconds": 137,
+  "args": {
+    "pbr": true,
+    "texture": true,
+    "texture_quality": "detailed",
+    "geometry_quality": "detailed",
+    "face_limit": 300000,
+    "texture_alignment": "original_image",
+    "enable_safety_checker": true
+  },
+  "result_keys": [
+    "model_mesh",
+    "model_urls",
+    "rendered_image",
+    "task_id"
+  ]
+}
