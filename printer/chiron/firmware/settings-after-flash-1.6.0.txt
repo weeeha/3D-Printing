@@ -1,0 +1,88 @@
+### baud 250000
+### M115
+FIRMWARE_NAME:Marlin 2.1.2.7 (knutwurst, Github) (Jun  8 2026 09:07:10) SOURCE_CODE_URL:github.com/knutwurst/Marlin-2-0-x-Anycubic-i3-MEGA-S PROTOCOL_VERSION:1.0 MACHINE_TYPE:Knutwurst's Anycubic Printer EXTRUDER_COUNT:1 UUID:b6153152-86fb-4cd8-bda7-91c6a04c467d
+Cap:SERIAL_XON_XOFF:0
+Cap:BINARY_FILE_TRANSFER:0
+Cap:EEPROM:1
+Cap:VOLUMETRIC:1
+Cap:AUTOREPORT_POS:0
+Cap:AUTOREPORT_TEMP:1
+Cap:PROGRESS:0
+Cap:PRINT_JOB:1
+Cap:AUTOLEVEL:1
+Cap:RUNOUT:1
+Cap:Z_PROBE:1
+Cap:LEVELING_DATA:1
+Cap:BUILD_PERCENT:1
+Cap:SOFTWARE_POWER:0
+Cap:TOGGLE_LIGHTS:0
+Cap:CASE_LIGHT_BRIGHTNESS:0
+Cap:EMERGENCY_PARSER:1
+Cap:HOST_ACTION_COMMANDS:1
+Cap:PROMPT_SUPPORT:1
+Cap:SDCARD:1
+Cap:MULTI_VOLUME:0
+Cap:REPEAT:1
+Cap:SD_WRITE:1
+Cap:AUTOREPORT_SD_STATUS:0
+Cap:LONG_FILENAME:0
+Cap:LFN_WRITE:0
+Cap:CUSTOM_FIRMWARE_UPLOAD:0
+Cap:EXTENDED_M20:0
+Cap:THERMAL_PROTECTION:1
+Cap:MOTION_MODES:0
+Cap:ARCS:1
+Cap:BABYSTEPPING:1
+Cap:CHAMBER_TEMPERATURE:0
+Cap:COOLER_TEMPERATURE:0
+Cap:MEATPACK:1
+Cap:CONFIG_EXPORT:0
+ok
+
+### M502
+//action:notification Hardcoded Default Settings Loaded
+echo:Hardcoded Default Settings Loaded
+ok
+
+### M500
+echo:Settings Stored (731 bytes; crc 20175)
+//action:notification Settings Stored
+//action:notification Settings Stored
+ok
+
+### M503
+echo:; Linear Units:
+echo:  G21 ; (mm)
+echo:; Temperature Units:
+echo:  M149 C ; Units in Celsius
+echo:; Filament settings (Disabled):
+echo:  M200 S0 D1.75
+echo:; Steps per unit:
+echo:  M92 X80.00 Y100.00 Z400.00 E415.00
+echo:; Max feedrates (units/s):
+echo:  M203 X100.00 Y100.00 Z20.00 E60.00
+echo:; Max Acceleration (units/s2):
+echo:  M201 X350.00 Y350.00 Z50.00 E20000.00
+echo:; Acceleration (units/s2) (P<print-accel> R<retract-accel> T<travel-accel>):
+echo:  M204 P350.00 R2000.00 T350.00
+echo:; Advanced (B<min_segment_time_us> S<min_feedrate> T<min_travel_feedrate> X<max_jerk> Y<max_jerk> Z<max_jerk> E<max_jerk>):
+echo:  M205 B20000.00 S0.00 T0.00 X4.00 Y4.00 Z0.40 E10.00
+echo:; Home offset:
+echo:  M206 X0.00 Y0.00 Z0.00
+echo:; Auto Bed Leveling:
+echo:  M420 S0 Z0.00 ; Leveling OFF
+echo:; Endstop adjustment:
+echo:  M666 Z0.00
+echo:; Hotend PID:
+echo:  M301 P20.00 I0.50 D106.55
+echo:; Bed PID:
+echo:  M304 P97.10 I1.41 D1675.16
+echo:; Z-Probe Offset:
+echo:  M851 X0.00 Y0.00 Z-16.80 ; (mm)
+echo:; Linear Advance:
+echo:  M900 K0.00
+echo:; Filament load/unload:
+echo:  M603 L550.00 U5.00 ; (mm)
+echo:; Filament runout sensor:
+echo:  M412 S1 ; Sensor ON
+ok

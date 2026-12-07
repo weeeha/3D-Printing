@@ -1,0 +1,491 @@
+19:03:43 open, waiting for boot
+19:03:52 ready
+19:03:52 >> M412 S0
+19:03:52 ok
+19:03:52 >> M140 S0
+19:03:52 //action:notification Bed Cooling...
+19:03:52 //action:notification Knutwurst's Anycubic Printer Ready.
+19:03:52 ok
+19:03:52 >> M104 S0
+19:03:52 //action:notification Knutwurst's Anycubic Printer Ready.
+19:03:52 ok
+19:03:52 >> M119
+19:03:52 Reporting endstop status
+19:03:52 x_min: open
+19:03:52 y_min: open
+19:03:52 z_min: TRIGGERED
+19:03:52 z2_min: TRIGGERED
+19:03:52 z_probe: open
+19:03:52 filament: open
+19:03:52 ok
+19:03:52 >> G28
+19:03:57 echo:busy: processing
+19:04:02 echo:busy: processing
+19:04:07 echo:busy: processing
+19:04:11 X:-10.00 Y:0.00 Z:0.00 E:0.00 Count X:-800 Y:0 Z:0
+19:04:11 ok
+19:04:11 >> G90
+19:04:11 ok
+19:04:11 >> G1 Z10 F600
+19:04:11 ok
+19:04:11 >> G1 X30 Y200 F3000
+19:04:11 ok
+19:04:11 >> M400
+19:04:16 echo:busy: processing
+19:04:16 ok
+19:04:16 >> M114
+19:04:16 X:30.00 Y:200.00 Z:10.00 E:0.00 Count X:2400 Y:20000 Z:4000
+19:04:16 ok
+19:04:16 >> M119
+19:04:16 Reporting endstop status
+19:04:16 x_min: open
+19:04:16 y_min: open
+19:04:16 z_min: open
+19:04:16 z2_min: open
+19:04:16 z_probe: open
+19:04:16 filament: open
+19:04:16 ok
+19:11:10 >> M503
+19:11:10 echo:; Linear Units:
+19:11:10 echo:  G21 ; (mm)
+19:11:10 echo:; Temperature Units:
+19:11:10 echo:  M149 C ; Units in Celsius
+19:11:10 echo:; Filament settings (Disabled):
+19:11:10 echo:  M200 S0 D1.75
+19:11:10 echo:; Steps per unit:
+19:11:10 echo:  M92 X80.00 Y100.00 Z400.00 E415.00
+19:11:10 echo:; Max feedrates (units/s):
+19:11:10 echo:  M203 X100.00 Y100.00 Z20.00 E60.00
+19:11:10 echo:; Max Acceleration (units/s2):
+19:11:10 echo:  M201 X350.00 Y350.00 Z50.00 E20000.00
+19:11:10 echo:; Acceleration (units/s2) (P<print-accel> R<retract-accel> T<travel-accel>):
+19:11:10 echo:  M204 P350.00 R2000.00 T350.00
+19:11:10 echo:; Advanced (B<min_segment_time_us> S<min_feedrate> T<min_travel_feedrate> X<max_jerk> Y<max_jerk> Z<max_jerk> E<max_jerk>):
+19:11:10 echo:  M205 B20000.00 S0.00 T0.00 X4.00 Y4.00 Z0.40 E10.00
+19:11:10 echo:; Home offset:
+19:11:10 echo:  M206 X0.00 Y0.00 Z0.00
+19:11:10 echo:; Auto Bed Leveling:
+19:11:10 echo:  M420 S0 Z0.00 ; Leveling OFF
+19:11:10 echo:  G29 W I0 J0 Z-1.84500
+19:11:10 echo:  G29 W I1 J0 Z-2.01750
+19:11:10 echo:  G29 W I2 J0 Z-2.06750
+19:11:10 echo:  G29 W I3 J0 Z-1.94000
+19:11:10 echo:  G29 W I4 J0 Z-1.79500
+19:11:10 echo:  G29 W I0 J1 Z-2.07750
+19:11:10 echo:  G29 W I1 J1 Z-2.18750
+19:11:10 echo:  G29 W I2 J1 Z-2.20500
+19:11:10 echo:  G29 W I3 J1 Z-2.08500
+19:11:10 echo:  G29 W I4 J1 Z-1.96250
+19:11:10 echo:  G29 W I0 J2 Z-2.11750
+19:11:10 echo:  G29 W I1 J2 Z-2.21750
+19:11:10 echo:  G29 W I2 J2 Z-2.24500
+19:11:10 echo:  G29 W I3 J2 Z-2.12500
+19:11:10 echo:  G29 W I4 J2 Z-1.98500
+19:11:10 echo:  G29 W I0 J3 Z-2.03000
+19:11:10 echo:  G29 W I1 J3 Z-2.18250
+19:11:10 echo:  G29 W I2 J3 Z-2.23500
+19:11:10 echo:  G29 W I3 J3 Z-2.12000
+19:11:10 echo:  G29 W I4 J3 Z-1.94250
+19:11:10 echo:  G29 W I0 J4 Z-1.87750
+19:11:10 echo:  G29 W I1 J4 Z-2.06750
+19:11:10 echo:  G29 W I2 J4 Z-2.17750
+19:11:10 echo:  G29 W I3 J4 Z-2.07500
+19:11:10 echo:  G29 W I4 J4 Z-1.90250
+19:11:10 echo:; Endstop adjustment:
+19:11:10 echo:  M666 Z0.00
+19:11:10 echo:; Hotend PID:
+19:11:10 echo:  M301 P18.01 I1.00 D80.76
+19:11:10 echo:; Bed PID:
+19:11:10 echo:  M304 P97.10 I1.41 D1675.16
+19:11:10 echo:; Z-Probe Offset:
+19:11:10 echo:  M851 X0.00 Y0.00 Z-16.80 ; (mm)
+19:11:10 echo:; Linear Advance:
+19:11:10 echo:  M900 K0.00
+19:11:10 echo:; Filament load/unload:
+19:11:10 echo:  M603 L550.00 U5.00 ; (mm)
+19:11:10 echo:; Filament runout sensor:
+19:11:10 echo:  M412 S0 ; Sensor OFF
+19:11:10 ok
+19:11:10 >> M420 V
+19:11:10 Bilinear Leveling Grid:
+19:11:10 0      1      2      3      4
+19:11:10 0 -1.845 -2.017 -2.067 -1.940 -1.795
+19:11:10 1 -2.077 -2.187 -2.205 -2.085 -1.962
+19:11:10 2 -2.117 -2.217 -2.245 -2.125 -1.985
+19:11:10 3 -2.030 -2.182 -2.235 -2.120 -1.942
+19:11:10 4 -1.877 -2.067 -2.177 -2.075 -1.902
+19:11:10 echo:Bed Leveling OFF
+19:11:10 echo:Fade Height OFF
+19:11:10 ok
+19:11:24 >> M420 S1
+19:11:24 echo:Bed Leveling ON
+19:11:24 echo:Fade Height OFF
+19:11:24 X:30.00 Y:200.00 Z:12.13 E:0.00 Count X:2400 Y:20000 Z:4000
+19:11:24 ok
+19:11:24 >> G90
+19:11:24 ok
+19:11:24 >> G1 Z5 F600
+19:11:24 ok
+19:11:24 >> M400
+19:11:25 ok
+19:11:25 >> M114
+19:11:25 X:30.00 Y:200.00 Z:5.00 E:0.00 Count X:2400 Y:20000 Z:1147
+19:11:25 ok
+19:11:34 >> G1 Z1 F300
+19:11:34 ok
+19:11:34 >> M400
+19:11:35 ok
+19:11:35 >> M114
+19:11:35 X:30.00 Y:200.00 Z:1.00 E:0.00 Count X:2400 Y:20000 Z:-453
+19:11:35 ok
+19:11:48 >> G1 Z40 F600
+19:11:48 ok
+19:11:48 >> M400
+19:11:52 ok
+19:11:52 >> M114
+19:11:52 X:30.00 Y:200.00 Z:40.00 E:0.00 Count X:2400 Y:20000 Z:15147
+19:11:52 ok
+19:12:48 >> M140 S60
+19:12:48 //action:notification Bed Heating...
+19:12:48 ok
+19:12:48 >> M105
+19:12:48 ok T:23.12 /0.00 B:23.87 /60.00 @:0 B@:0
+19:12:53 >> M105
+19:12:53 ok T:23.16 /0.00 B:25.03 /60.00 @:0 B@:127
+19:12:58 >> M105
+19:12:58 ok T:23.01 /0.00 B:27.27 /60.00 @:0 B@:127
+19:13:03 >> M105
+19:13:03 ok T:23.12 /0.00 B:29.60 /60.00 @:0 B@:127
+19:13:08 >> M105
+19:13:08 ok T:23.12 /0.00 B:31.87 /60.00 @:0 B@:127
+19:13:13 >> M105
+19:13:13 ok T:23.05 /0.00 B:33.98 /60.00 @:0 B@:127
+19:13:18 >> M105
+19:13:18 ok T:23.12 /0.00 B:35.71 /60.00 @:0 B@:127
+19:13:23 >> M105
+19:13:23 ok T:23.12 /0.00 B:37.15 /60.00 @:0 B@:127
+19:13:28 >> M105
+19:13:28 ok T:23.09 /0.00 B:38.58 /60.00 @:0 B@:127
+19:13:33 >> M105
+19:13:33 ok T:23.16 /0.00 B:39.85 /60.00 @:0 B@:127
+19:13:38 >> M105
+19:13:38 ok T:23.16 /0.00 B:41.12 /60.00 @:0 B@:127
+19:13:43 >> M105
+19:13:43 ok T:23.12 /0.00 B:42.19 /60.00 @:0 B@:127
+19:13:48 >> M105
+19:13:48 ok T:23.09 /0.00 B:43.36 /60.00 @:0 B@:127
+19:13:53 >> M105
+19:13:53 ok T:23.12 /0.00 B:44.58 /60.00 @:0 B@:127
+19:13:58 >> M105
+19:13:58 ok T:23.12 /0.00 B:45.79 /60.00 @:0 B@:127
+19:14:03 >> M105
+19:14:03 ok T:23.12 /0.00 B:46.83 /60.00 @:0 B@:127
+19:14:08 >> M105
+19:14:08 ok T:23.12 /0.00 B:47.89 /60.00 @:0 B@:127
+19:14:13 >> M105
+19:14:13 ok T:23.12 /0.00 B:48.95 /60.00 @:0 B@:127
+19:14:18 >> M105
+19:14:18 ok T:23.20 /0.00 B:50.09 /60.00 @:0 B@:0
+19:14:23 >> M105
+19:14:23 ok T:23.12 /0.00 B:50.06 /60.00 @:0 B@:0
+19:14:28 >> M105
+19:14:28 ok T:23.28 /0.00 B:49.47 /60.00 @:0 B@:127
+19:14:33 >> M105
+19:14:33 ok T:23.16 /0.00 B:50.24 /60.00 @:0 B@:127
+19:14:39 >> M105
+19:14:39 ok T:23.28 /0.00 B:51.43 /60.00 @:0 B@:127
+19:14:44 >> M105
+19:14:44 ok T:23.28 /0.00 B:52.71 /60.00 @:0 B@:127
+19:14:49 >> M105
+19:14:49 ok T:23.32 /0.00 B:53.85 /60.00 @:0 B@:127
+19:14:54 >> M105
+19:14:54 ok T:23.44 /0.00 B:55.04 /60.00 @:0 B@:127
+19:14:59 >> M105
+19:14:59 ok T:23.55 /0.00 B:56.03 /60.00 @:0 B@:127
+19:15:04 >> M105
+19:15:04 ok T:23.55 /0.00 B:57.02 /60.00 @:0 B@:105
+19:15:09 >> M105
+19:15:09 ok T:23.52 /0.00 B:57.71 /60.00 @:0 B@:118
+19:15:14 >> M105
+19:15:14 ok T:23.59 /0.00 B:58.33 /60.00 @:0 B@:106
+19:15:19 >> M105
+19:15:19 ok T:23.63 /0.00 B:58.87 /60.00 @:0 B@:92
+19:15:24 >> M105
+19:15:24 ok T:23.59 /0.00 B:59.31 /60.00 @:0 B@:88
+19:15:32 >> G29
+19:15:33 //action:notification Probing Point 1/25
+19:15:37 echo:busy: processing
+19:15:41 //action:notification Probing Point 2/25
+19:15:42 echo:busy: processing
+19:15:44 //action:notification Probing Point 3/25
+19:15:47 //action:notification Probing Point 4/25
+19:15:47 echo:busy: processing
+19:15:50 //action:notification Probing Point 5/25
+19:15:52 echo:busy: processing
+19:15:53 //action:notification Probing Point 6/25
+19:15:56 //action:notification Probing Point 7/25
+19:15:57 echo:busy: processing
+19:16:00 //action:notification Probing Point 8/25
+19:16:02 echo:busy: processing
+19:16:03 //action:notification Probing Point 9/25
+19:16:06 //action:notification Probing Point 10/25
+19:16:07 echo:busy: processing
+19:16:09 //action:notification Probing Point 11/25
+19:16:12 //action:notification Probing Point 12/25
+19:16:12 echo:busy: processing
+19:16:15 //action:notification Probing Point 13/25
+19:16:17 echo:busy: processing
+19:16:19 //action:notification Probing Point 14/25
+19:16:22 //action:notification Probing Point 15/25
+19:16:22 echo:busy: processing
+19:16:25 //action:notification Probing Point 16/25
+19:16:27 echo:busy: processing
+19:16:28 //action:notification Probing Point 17/25
+19:16:31 //action:notification Probing Point 18/25
+19:16:32 echo:busy: processing
+19:16:34 //action:notification Probing Point 19/25
+19:16:37 //action:notification Probing Point 20/25
+19:16:37 echo:busy: processing
+19:16:41 //action:notification Probing Point 21/25
+19:16:42 echo:busy: processing
+19:16:44 //action:notification Probing Point 22/25
+19:16:47 //action:notification Probing Point 23/25
+19:16:47 echo:busy: processing
+19:16:50 //action:notification Probing Point 24/25
+19:16:52 echo:busy: processing
+19:16:53 //action:notification Probing Point 25/25
+19:16:56 //action:notification Knutwurst's Anycubic Printer Ready.
+19:16:57 echo:busy: processing
+19:16:59 Bilinear Leveling Grid:
+19:16:59 0      1      2      3      4
+19:16:59 0 -3.365 -3.552 -3.625 -3.495 -3.360
+19:16:59 1 -3.560 -3.710 -3.742 -3.632 -3.467
+19:16:59 2 -3.600 -3.715 -3.742 -3.617 -3.482
+19:16:59 3 -3.502 -3.637 -3.687 -3.592 -3.440
+19:16:59 4 -3.282 -3.470 -3.555 -3.470 -3.340
+19:16:59 X:385.00 Y:385.00 Z:40.14 E:0.00 Count X:30800 Y:38500 Z:14720
+19:16:59 ok
+19:16:59 >> G90
+19:16:59 ok
+19:16:59 >> G1 Z40 F600
+19:16:59 ok
+19:16:59 >> M400
+19:16:59 ok
+19:16:59 >> M420 V
+19:16:59 Bilinear Leveling Grid:
+19:16:59 0      1      2      3      4
+19:16:59 0 -3.365 -3.552 -3.625 -3.495 -3.360
+19:16:59 1 -3.560 -3.710 -3.742 -3.632 -3.467
+19:16:59 2 -3.600 -3.715 -3.742 -3.617 -3.482
+19:16:59 3 -3.502 -3.637 -3.687 -3.592 -3.440
+19:16:59 4 -3.282 -3.470 -3.555 -3.470 -3.340
+19:16:59 echo:Bed Leveling ON
+19:16:59 echo:Fade Height OFF
+19:16:59 ok
+19:17:05 >> M412 S1
+19:17:05 ok
+19:17:05 >> M500
+19:17:06 echo:Settings Stored (731 bytes; crc 6558)
+19:17:06 //action:notification Settings Stored
+19:17:06 //action:notification Settings Stored
+19:17:06 ok
+19:17:06 >> M412 S0
+19:17:06 ok
+19:18:06 >> G90
+19:18:06 ok
+19:18:06 >> G1 X200 Y200 F3000
+19:18:10 ok
+19:18:10 >> G1 Z1 F300
+19:18:10 ok
+19:18:10 >> M400
+19:18:15 echo:busy: processing
+19:18:19 ok
+19:18:19 >> M114
+19:18:19 X:200.00 Y:200.00 Z:1.00 E:0.00 Count X:16000 Y:20000 Z:-1097
+19:18:19 ok
+19:19:13 >> G1 Z0.8 F120
+19:19:13 ok
+19:19:13 >> M400
+19:19:14 ok
+19:19:14 >> M114
+19:19:14 X:200.00 Y:200.00 Z:0.80 E:0.00 Count X:16000 Y:20000 Z:-1177
+19:19:14 ok
+19:19:25 >> G1 Z0.6 F120
+19:19:25 ok
+19:19:25 >> M400
+19:19:25 ok
+19:19:25 >> M114
+19:19:25 X:200.00 Y:200.00 Z:0.60 E:0.00 Count X:16000 Y:20000 Z:-1257
+19:19:25 ok
+19:19:35 >> G1 Z0.4 F120
+19:19:35 ok
+19:19:35 >> M400
+19:19:35 ok
+19:19:35 >> M114
+19:19:35 X:200.00 Y:200.00 Z:0.40 E:0.00 Count X:16000 Y:20000 Z:-1337
+19:19:35 ok
+19:19:44 >> G1 Z0.2 F120
+19:19:44 ok
+19:19:44 >> M400
+19:19:45 ok
+19:19:45 >> M114
+19:19:45 X:200.00 Y:200.00 Z:0.20 E:0.00 Count X:16000 Y:20000 Z:-1417
+19:19:45 ok
+19:19:57 >> G1 Z0 F120
+19:19:57 ok
+19:19:57 >> M400
+19:19:58 ok
+19:19:58 >> M114
+19:19:58 X:200.00 Y:200.00 Z:0.00 E:0.00 Count X:16000 Y:20000 Z:-1497
+19:19:58 ok
+19:20:10 >> M211 S0
+19:20:10 ok
+19:20:10 >> G1 Z-0.2 F120
+19:20:10 ok
+19:20:10 >> M400
+19:20:10 ok
+19:20:10 >> M114
+19:20:10 X:200.00 Y:200.00 Z:-0.20 E:0.00 Count X:16000 Y:20000 Z:-1577
+19:20:10 ok
+19:20:26 >> G1 Z-0.4 F120
+19:20:26 ok
+19:20:26 >> M400
+19:20:26 ok
+19:20:26 >> M114
+19:20:26 X:200.00 Y:200.00 Z:-0.40 E:0.00 Count X:16000 Y:20000 Z:-1657
+19:20:26 ok
+19:20:34 >> G1 Z-0.6 F120
+19:20:34 ok
+19:20:34 >> M400
+19:20:34 ok
+19:20:34 >> M114
+19:20:34 X:200.00 Y:200.00 Z:-0.60 E:0.00 Count X:16000 Y:20000 Z:-1737
+19:20:34 ok
+19:20:42 >> G1 Z-0.8 F120
+19:20:42 ok
+19:20:42 >> M400
+19:20:43 ok
+19:20:43 >> M114
+19:20:43 X:200.00 Y:200.00 Z:-0.80 E:0.00 Count X:16000 Y:20000 Z:-1817
+19:20:43 ok
+19:21:00 >> G1 Z-1.2 F120
+19:21:00 ok
+19:21:00 >> M400
+19:21:00 ok
+19:21:00 >> M114
+19:21:00 X:200.00 Y:200.00 Z:-1.20 E:0.00 Count X:16000 Y:20000 Z:-1977
+19:21:00 ok
+19:21:50 >> G1 Z40 F600
+19:21:50 ok
+19:21:50 >> M400
+19:21:54 ok
+19:21:54 >> M211 S1
+19:21:54 ok
+19:21:54 >> M851 Z-18.00
+19:21:54 ok
+19:21:54 >> M851
+19:21:54 M851 X0.00 Y0.00 Z-18.00 ; (mm)
+19:21:54 ok
+19:21:54 >> M114
+19:21:54 X:200.00 Y:200.00 Z:40.00 E:0.00 Count X:16000 Y:20000 Z:14503
+19:21:54 ok
+19:22:46 >> M105
+19:22:46 ok T:26.85 /0.00 B:60.06 /60.00 @:0 B@:20
+19:22:46 >> G29
+19:22:47 //action:notification Probing Point 1/25
+19:22:51 echo:busy: processing
+19:22:55 //action:notification Probing Point 2/25
+19:22:56 echo:busy: processing
+19:22:59 //action:notification Probing Point 3/25
+19:23:01 echo:busy: processing
+19:23:02 //action:notification Probing Point 4/25
+19:23:05 //action:notification Probing Point 5/25
+19:23:06 echo:busy: processing
+19:23:08 //action:notification Probing Point 6/25
+19:23:11 //action:notification Probing Point 7/25
+19:23:11 echo:busy: processing
+19:23:14 //action:notification Probing Point 8/25
+19:23:16 echo:busy: processing
+19:23:17 //action:notification Probing Point 9/25
+19:23:21 //action:notification Probing Point 10/25
+19:23:21 echo:busy: processing
+19:23:24 //action:notification Probing Point 11/25
+19:23:26 echo:busy: processing
+19:23:27 //action:notification Probing Point 12/25
+19:23:30 //action:notification Probing Point 13/25
+19:23:31 echo:busy: processing
+19:23:33 //action:notification Probing Point 14/25
+19:23:36 //action:notification Probing Point 15/25
+19:23:36 echo:busy: processing
+19:23:39 //action:notification Probing Point 16/25
+19:23:41 echo:busy: processing
+19:23:43 //action:notification Probing Point 17/25
+19:23:46 //action:notification Probing Point 18/25
+19:23:46 echo:busy: processing
+19:23:49 //action:notification Probing Point 19/25
+19:23:51 echo:busy: processing
+19:23:52 //action:notification Probing Point 20/25
+19:23:55 //action:notification Probing Point 21/25
+19:23:56 echo:busy: processing
+19:23:58 //action:notification Probing Point 22/25
+19:24:01 echo:busy: processing
+19:24:01 //action:notification Probing Point 23/25
+19:24:05 //action:notification Probing Point 24/25
+19:24:06 echo:busy: processing
+19:24:08 //action:notification Probing Point 25/25
+19:24:11 //action:notification Knutwurst's Anycubic Printer Ready.
+19:24:11 echo:busy: processing
+19:24:13 Bilinear Leveling Grid:
+19:24:13 0      1      2      3      4
+19:24:13 0 -4.575 -4.745 -4.820 -4.690 -4.570
+19:24:13 1 -4.755 -4.875 -4.913 -4.798 -4.655
+19:24:13 2 -4.773 -4.858 -4.908 -4.788 -4.683
+19:24:13 3 -4.688 -4.823 -4.855 -4.760 -4.635
+19:24:13 4 -4.473 -4.663 -4.738 -4.658 -4.545
+19:24:13 X:385.00 Y:385.00 Z:42.54 E:0.00 Count X:30800 Y:38500 Z:15200
+19:24:13 ok
+19:24:13 >> G90
+19:24:13 ok
+19:24:13 >> G1 Z40 F600
+19:24:13 ok
+19:24:13 >> M400
+19:24:14 ok
+19:24:14 >> M420 V
+19:24:14 Bilinear Leveling Grid:
+19:24:14 0      1      2      3      4
+19:24:14 0 -4.575 -4.745 -4.820 -4.690 -4.570
+19:24:14 1 -4.755 -4.875 -4.913 -4.798 -4.655
+19:24:14 2 -4.773 -4.858 -4.908 -4.788 -4.683
+19:24:14 3 -4.688 -4.823 -4.855 -4.760 -4.635
+19:24:14 4 -4.473 -4.663 -4.738 -4.658 -4.545
+19:24:14 echo:Bed Leveling ON
+19:24:14 echo:Fade Height OFF
+19:24:14 ok
+19:24:19 >> M412 S1
+19:24:19 ok
+19:24:19 >> M500
+19:24:19 echo:Settings Stored (731 bytes; crc 11601)
+19:24:19 //action:notification Settings Stored
+19:24:19 //action:notification Settings Stored
+19:24:19 ok
+19:24:19 >> M412 S0
+19:24:19 ok
+19:25:43 >> G90
+19:25:43 ok
+19:25:43 >> G1 X200 Y200 F3000
+19:25:47 ok
+19:25:47 >> G1 Z1 F300
+19:25:47 ok
+19:25:47 >> G1 Z0 F120
+19:25:47 ok
+19:25:47 >> M400
+19:25:52 echo:busy: processing
+19:25:57 ok
+19:25:57 >> M114
+19:25:57 X:200.00 Y:200.00 Z:0.00 E:0.00 Count X:16000 Y:20000 Z:-1963
+19:25:57 ok
+19:26:22 >> G1 Z10 F600
+19:26:22 ok
+19:26:22 >> M400
+19:26:23 ok
+19:26:23 closing
