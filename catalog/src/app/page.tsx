@@ -12,6 +12,7 @@ import { RackView, type Section } from "@/components/RackView";
 import { GridView } from "@/components/GridView";
 import { SiteNav } from "@/components/SiteNav";
 import { sortSpools, groupByColour, type SortKey } from "@/lib/colour-sort";
+import { effectiveStatus, levelsBySpool, useLevels } from "@/lib/levels";
 
 const SPOOLS = rawSpools as Spool[];
 const IDS = SPOOLS.map((s) => s.id);
@@ -40,6 +41,15 @@ export default function Home() {
     setStatus(loadStatus(window.localStorage.getItem(STORAGE_KEY), IDS));
   }, []);
 
+  // Grams left from the filament tracker, when this build has its ledger.
+  // `status` stays the hand count (saved, exported); `shown` adds the grams.
+  const levelsPayload = useLevels();
+  const levels = useMemo(() => levelsBySpool(levelsPayload), [levelsPayload]);
+  const shown = useMemo(() => {
+    const low = levelsPayload?.lowGrams ?? 200;
+    return Object.fromEntries(IDS.map((id) => [id, effectiveStatus(status[id] ?? "have", levels.get(id), low)]));
+  }, [status, levels, levelsPayload]);
+
   const toggle = (id: string) => {
     setStatus((prev) => {
       const next = { ...prev, [id]: nextStatus(prev[id] ?? "have") };
@@ -54,31 +64,31 @@ export default function Home() {
         const { materials, sources, statuses } = filters;
         if (materials.length && !materials.includes(s.material)) return false;
         if (sources.length && !sources.includes(s.source)) return false;
-        if (statuses.length && !statuses.includes(status[s.id] ?? "have")) return false;
+        if (statuses.length && !statuses.includes(shown[s.id] ?? "have")) return false;
         return true;
       }),
-    [filters, status],
+    [filters, shown],
   );
 
   const sections: Section[] = useMemo(() => {
-    const ordered = sortSpools(visible, sort, status);
+    const ordered = sortSpools(visible, sort, shown);
     if (!grouped) return [{ family: null, spools: ordered }];
     return groupByColour(ordered).map((g) => ({
       family: g.family,
       spools: g.spools,
     }));
-  }, [visible, sort, grouped, status]);
+  }, [visible, sort, grouped, shown]);
 
   const counts = useMemo(() => {
     let have = 0, low = 0, gone = 0;
     for (const id of IDS) {
-      const s = status[id] ?? "have";
+      const s = shown[id] ?? "have";
       if (s === "have") have++;
       else if (s === "low") low++;
       else gone++;
     }
     return { have, low, gone };
-  }, [status]);
+  }, [shown]);
 
   const exportCsv = () => {
     const csv = toStockCsv(SPOOLS, status, new Date().toISOString().slice(0, 10));
@@ -169,9 +179,9 @@ export default function Home() {
       />
 
       {view === "rack" ? (
-        <RackView sections={sections} status={status} onToggle={toggle} />
+        <RackView sections={sections} status={shown} onToggle={toggle} levels={levels} />
       ) : (
-        <GridView sections={sections} status={status} onToggle={toggle} />
+        <GridView sections={sections} status={shown} onToggle={toggle} levels={levels} />
       )}
 
       <footer className="border-t border-[var(--rule)] pt-6 flex flex-col gap-3
@@ -189,10 +199,20 @@ export default function Home() {
           email gives no per-colour count. Two identical DURAMIC PLA+ Purple spools
           ordered the same day are counted as two.
         </p>
-        <p>
-          Status is a human count, not measured weight, and is only as fresh as the
-          last time someone clicked through the shelf.
-        </p>
+        {levelsPayload ? (
+          <p>
+            Grams left come from the filament tracker&apos;s ledger, last updated{" "}
+            {new Date(levelsPayload.generatedAt).toLocaleString()}. A tilde means
+            estimated, a question mark means unknown, and a plain number was weighed.
+            Spools under {levelsPayload.lowGrams} g count as running low; Gone is still
+            set by hand.
+          </p>
+        ) : (
+          <p>
+            Status is a human count, not measured weight, and is only as fresh as the
+            last time someone clicked through the shelf.
+          </p>
+        )}
       </footer>
     </main>
   );

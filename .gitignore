@@ -37,3 +37,8 @@ third-party/
 # local credentials
 .env.local
 catalog/.env.local
+
+# filament tracker: local ledger, never committed
+printer/levels/
+printer/filament/node_modules/
+.superpowers/

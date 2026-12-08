@@ -3,3 +3,6 @@ node_modules/
 out/
 next-env.d.ts
 .vercel
+
+# filament tracker snapshot, written by build:data from the local ledger
+public/levels.json

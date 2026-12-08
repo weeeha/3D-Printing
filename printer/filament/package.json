@@ -1,0 +1,15 @@
+{
+  "name": "filament-tracker",
+  "private": true,
+  "type": "module",
+  "description": "Grams left per spool, counted from what the Bambu printer reports. Read-only towards the printer.",
+  "engines": { "node": ">=22" },
+  "bin": { "levels": "bin/levels.mjs" },
+  "scripts": { "test": "vitest run" },
+  "dependencies": {
+    "basic-ftp": "^5.0.5",
+    "fflate": "^0.8.3",
+    "mqtt": "^5.10.0"
+  },
+  "devDependencies": { "vitest": "^2.1.0" }
+}
