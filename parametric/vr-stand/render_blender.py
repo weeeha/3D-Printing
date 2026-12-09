@@ -48,6 +48,23 @@ def import_stl(path, name):
     return ob
 
 
+def import_glb(g):
+    """Real headset with its own materials. Blender's glTF import already turns Y-up into Z-up."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=g["glb"])
+    new = [o for o in bpy.data.objects if o not in before]
+    for o in [o for o in new if o.type == "MESH" and o.name.split(".")[0] not in g["keep"]]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    rig = bpy.data.objects.new("QuestRig", None)
+    bpy.context.collection.objects.link(rig)
+    for o in bpy.data.objects:
+        if o in before or o is rig or o.name not in bpy.data.objects:
+            continue
+        if o.parent is None:
+            o.parent = rig
+    rig.location = [v * MM for v in g["offset"]]
+
+
 def setup_render():
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
@@ -106,6 +123,8 @@ def shot(s):
         if o["mat"] not in mats:
             mats[o["mat"]] = mat(o["mat"])
         ob.data.materials.append(mats[o["mat"]])
+    if s.get("glb"):
+        import_glb(s["glb"])
     t = s["target"]
     area_light("Key", (t[0] + 0.55, t[1] - 0.7, t[2] + 0.9), t, 90, 0.9)
     area_light("Fill", (t[0] - 0.9, t[1] - 0.4, t[2] + 0.3), t, 25, 1.0)
