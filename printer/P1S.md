@@ -36,6 +36,11 @@ reports a negative value). Use those hex values, not Studio's cached colours
 or notes, and list which Studio slots need their colour overwritten. It
 connects once and disconnects, since the P1 allows only a few MQTT clients.
 
+**Starting prints.** `node bin/send.mjs <file.gcode.3mf> --tray A2 --plate-clear` uploads over
+FTPS and sends the start command, but firmware 01.10.00.00 ignores third-party start commands
+(checked 2026-12-09) unless LAN-only + Developer mode is on. Start from Bambu Studio and pick the
+AMS slot in its filament mapping. Reads (`levels.mjs`, `send.mjs --status`) still work.
+
 ## Calibration
 Results go here as they are run: flow ratio, temperature tower, tolerance /
 fit-test coupons per filament. `CreativeToolkit-Physical` already has a

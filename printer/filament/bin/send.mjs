@@ -12,6 +12,11 @@
  * Refuses while a job is RUNNING/PREPARE/PAUSE. Upload: implicit FTPS (port 990, user bblp),
  * via curl with the credentials passed on stdin. Start: MQTT `project_file`.
  * Serial, IP and access code are never printed.
+ *
+ * 2026-12-09, firmware 01.10.00.00: the upload works, but the printer ignores project_file
+ * from this client (no reply, stays FINISH) with both ftp:/// and file:///sdcard/ urls.
+ * Bambu's 2025 authorization firmware drops third-party control commands unless the printer is
+ * in LAN-only mode with Developer mode on. Until then: upload here, start from Bambu Studio.
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -76,11 +81,14 @@ async function main() {
   if (up.status !== 0) throw new Error("upload failed: " + mask(up.stderr || up.error));
   console.log(`uploaded ${name} (${(fs.statSync(file).size / 1e6).toFixed(1)} MB)`);
 
-  // 2. start
+  // 2. start (P1 firmware wants file:///sdcard/; it ignores ftp:/// without an error)
+  c.on("message", (_t, buf) => {
+    try { const p = JSON.parse(buf).print; if (p?.command === "project_file") console.log("printer reply:", mask(JSON.stringify({ result: p.result, reason: p.reason, err: p.err_code }))); } catch {}
+  });
   c.publish(request, JSON.stringify({ print: {
     sequence_id: "0", command: "project_file", param: `Metadata/plate_${plate}.gcode`,
     project_id: "0", profile_id: "0", task_id: "0", subtask_id: "0", subtask_name: name,
-    url: `ftp:///${name}`, md5: "", timelapse: false, bed_type: "auto", bed_levelling: true,
+    url: `file:///sdcard/${name}`, md5: "", timelapse: false, bed_type: "auto", bed_levelling: true,
     flow_cali: false, vibration_cali: false, layer_inspect: false, use_ams: true, ams_mapping: [amsIndex],
   } }));
   const started = await waitReport(c, (p) => BUSY.has(p.gcode_state) && (!p.subtask_name || p.subtask_name === name), 90000);
