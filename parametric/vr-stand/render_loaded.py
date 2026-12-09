@@ -1,8 +1,8 @@
 """Render the stand with the real Quest 3 model on it: on the Droid body and on our own base.
 
-Step 1 (CadQuery venv): place head and base in world space, export to render/. The headset is
+Step 1 (CadQuery venv): place the cradle (cradle.py) and base in world space, export to render/. The headset is
          Nick's meta_quest_3.glb (CC-BY-4.0, see quest3.py), imported with its own materials by
-         Blender and moved by the same offset that puts the head's socket on the post.
+         Blender and moved by the same offset that puts the cradle's socket on the post.
          The Droid body comes from Nick's own download (MakerWorld Exclusive licence: it is
          read from ~/Downloads at render time and never committed).
 Step 2 (Blender, Cycles): render_blender.py renders each shot.
@@ -19,7 +19,7 @@ import trimesh
 from PIL import Image, ImageDraw, ImageFont
 
 import cadquery as cq
-import head_from_quest as hq
+import cradle as cr
 import quest3
 import vr_stand as vs
 
@@ -52,7 +52,7 @@ def droid_body():
 
 def main():
     WORK.mkdir(exist_ok=True)
-    head, T = hq.build()                      # head in headset axes + move onto the post
+    head, T = cr.build()                      # cradle in headset axes + move onto the post
     head.apply_transform(T)
     head.export(WORK / "head_world.stl")
     base = vs.build_base()
@@ -65,15 +65,15 @@ def main():
     }
     quest = {"glb": str(quest3.GLB), "keep": ["Object_7", "Object_9"], "offset": off}
     tgt_full = (0, 0.0, 0.18)
-    tgt_head = (0, 0.0, 0.27)
+    tgt_head = (0, -0.03, 0.22)
     shots = []
     if mesh["droid"]:
         shots += [dict(name="droid_quest", objs=[("droid", "droid"), ("head", "ours")], glb=quest,
                        target=tgt_full, dist=1.0, azim=-60, elev=18)]
     shots += [
         dict(name="base_quest", objs=[("base", "ours"), ("head", "ours")], glb=quest, target=tgt_full, dist=1.0, azim=-60, elev=18),
-        dict(name="back_fit", objs=[("base", "ours"), ("head", "ours")], glb=quest, target=tgt_head, dist=0.7, azim=60, elev=22),
-        dict(name="head_bare", objs=[("base", "ours"), ("head", "ours")], glb=None, target=tgt_head, dist=0.6, azim=-65, elev=14),
+        dict(name="side_fit", objs=[("base", "ours"), ("head", "ours")], glb=quest, target=tgt_head, dist=0.7, azim=0, elev=10),
+        dict(name="cradle_bare", objs=[("base", "ours"), ("head", "ours")], glb=None, target=tgt_head, dist=0.55, azim=-60, elev=35),
     ]
     spec = {
         "size": [W, H],
@@ -89,10 +89,10 @@ def main():
                     "--", str(WORK / "scene.json")], check=True, capture_output=True)
 
     labels = {
-        "droid_quest": "Quest 3 on our head, your Droid body",
-        "base_quest": "Quest 3 on our head, our own base",
-        "back_fit": "From behind: head fills the strap ring",
-        "head_bare": "Head alone (shape taken from the Quest)",
+        "droid_quest": "Quest 3 on the cradle, your Droid body",
+        "base_quest": "Quest 3 on the cradle, our own base",
+        "side_fit": "Side: sits upright, strap hangs back",
+        "cradle_bare": "Cradle alone: follows the bottom, tongue for the nose gap",
     }
     ims = [(labels[s["name"]], Image.open(WORK / f"{s['name']}.png").convert("RGB")) for s in shots]
     cols = 2

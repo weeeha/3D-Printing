@@ -1,4 +1,4 @@
 render/
 *.stl
-!vr_stand_head.stl
+!vr_stand_cradle.stl
 !vr_stand_base.stl
