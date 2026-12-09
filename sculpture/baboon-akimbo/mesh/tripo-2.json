@@ -1,0 +1,21 @@
+{
+  "endpoint": "tripo3d/h3.1/multiview-to-3d",
+  "request_id": "01a252a5-e462-70b2-aa06-4ae00ce9d378",
+  "price": 0.6,
+  "seconds": 155,
+  "args": {
+    "pbr": true,
+    "texture": true,
+    "texture_quality": "detailed",
+    "geometry_quality": "detailed",
+    "face_limit": 300000,
+    "texture_alignment": "original_image",
+    "enable_safety_checker": true
+  },
+  "result_keys": [
+    "model_mesh",
+    "model_urls",
+    "rendered_image",
+    "task_id"
+  ]
+}
