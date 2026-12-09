@@ -25,6 +25,17 @@ nozzle matters.
 assigned to an AMS slot. A model exported as a single fused mesh loses this.
 Design colour separation into the model from the start.
 
+**Read the live AMS before colour work.** Bambu Studio's filament colours
+drift slightly out of sync with what is actually loaded, and Nick ends up
+overwriting them by hand. Before assigning colours or slots, or delivering a
+multi-colour `.3mf`, read the AMS from the printer:
+`cd printer/filament && node bin/levels.mjs ams` (add `--json` for scripts).
+It prints one line per slot (A1..B4, then `ext`) with `tray_type`, the
+`tray_color` hex, the sub-brand and `remain` ("unknown" when the printer
+reports a negative value). Use those hex values, not Studio's cached colours
+or notes, and list which Studio slots need their colour overwritten. It
+connects once and disconnects, since the P1 allows only a few MQTT clients.
+
 ## Calibration
 Results go here as they are run: flow ratio, temperature tower, tolerance /
 fit-test coupons per filament. `CreativeToolkit-Physical` already has a
