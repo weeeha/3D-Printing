@@ -1,0 +1,2424 @@
+17:29:04 open, waiting for boot
+17:29:12 ready
+17:29:12 >> M412 S0
+17:29:12 ok
+17:29:12 >> M104 S0
+17:29:12 //action:notification Knutwurst's Anycubic Printer Ready.
+17:29:12 ok
+17:29:12 >> M140 S60
+17:29:12 //action:notification Bed Heating...
+17:29:12 ok
+17:29:12 >> M105
+17:29:12 ok T:33.70 /0.00 B:35.60 /60.00 @:0 B@:0
+17:29:12 >> M119
+17:29:12 Reporting endstop status
+17:29:12 x_min: open
+17:29:12 y_min: open
+17:29:12 z_min: open
+17:29:12 z2_min: open
+17:29:12 z_probe: open
+17:29:12 filament: open
+17:29:12 ok
+17:29:12 >> G4 P700
+17:29:13 ok
+17:29:13 >> M119
+17:29:13 Reporting endstop status
+17:29:13 x_min: open
+17:29:13 y_min: open
+17:29:13 z_min: open
+17:29:13 z2_min: open
+17:29:13 z_probe: open
+17:29:13 filament: open
+17:29:13 ok
+17:29:13 >> G4 P700
+17:29:14 ok
+17:29:14 >> M119
+17:29:14 Reporting endstop status
+17:29:14 x_min: open
+17:29:14 y_min: open
+17:29:14 z_min: open
+17:29:14 z2_min: open
+17:29:14 z_probe: open
+17:29:14 filament: open
+17:29:14 ok
+17:29:14 >> G4 P700
+17:29:14 ok
+17:29:14 >> M119
+17:29:14 Reporting endstop status
+17:29:14 x_min: open
+17:29:14 y_min: open
+17:29:14 z_min: open
+17:29:14 z2_min: open
+17:29:14 z_probe: open
+17:29:14 filament: open
+17:29:14 ok
+17:29:14 >> G4 P700
+17:29:15 ok
+17:29:15 >> M119
+17:29:15 Reporting endstop status
+17:29:15 x_min: open
+17:29:15 y_min: open
+17:29:15 z_min: open
+17:29:15 z2_min: open
+17:29:15 z_probe: open
+17:29:15 filament: open
+17:29:15 ok
+17:29:15 >> G4 P700
+17:29:16 ok
+17:29:16 >> M119
+17:29:16 Reporting endstop status
+17:29:16 x_min: open
+17:29:16 y_min: open
+17:29:16 z_min: open
+17:29:16 z2_min: open
+17:29:16 z_probe: open
+17:29:16 filament: open
+17:29:16 ok
+17:29:16 >> G4 P700
+17:29:16 ok
+17:29:16 >> M119
+17:29:16 Reporting endstop status
+17:29:16 x_min: open
+17:29:16 y_min: open
+17:29:16 z_min: open
+17:29:16 z2_min: open
+17:29:16 z_probe: open
+17:29:16 filament: open
+17:29:16 ok
+17:29:16 >> G4 P700
+17:29:17 ok
+17:29:17 >> M119
+17:29:17 Reporting endstop status
+17:29:17 x_min: open
+17:29:17 y_min: open
+17:29:17 z_min: open
+17:29:17 z2_min: open
+17:29:17 z_probe: open
+17:29:17 filament: open
+17:29:17 ok
+17:29:17 >> G4 P700
+17:29:18 ok
+17:29:18 >> M119
+17:29:18 Reporting endstop status
+17:29:18 x_min: open
+17:29:18 y_min: open
+17:29:18 z_min: open
+17:29:18 z2_min: open
+17:29:18 z_probe: open
+17:29:18 filament: open
+17:29:18 ok
+17:29:18 >> G4 P700
+17:29:19 ok
+17:29:19 >> M119
+17:29:19 Reporting endstop status
+17:29:19 x_min: open
+17:29:19 y_min: open
+17:29:19 z_min: open
+17:29:19 z2_min: open
+17:29:19 z_probe: open
+17:29:19 filament: open
+17:29:19 ok
+17:29:19 >> G4 P700
+17:29:19 ok
+17:29:19 >> M119
+17:29:19 Reporting endstop status
+17:29:19 x_min: open
+17:29:19 y_min: open
+17:29:19 z_min: open
+17:29:19 z2_min: open
+17:29:19 z_probe: open
+17:29:19 filament: open
+17:29:19 ok
+17:29:19 >> G4 P700
+17:29:20 ok
+17:29:20 >> M119
+17:29:20 Reporting endstop status
+17:29:20 x_min: open
+17:29:20 y_min: open
+17:29:20 z_min: open
+17:29:20 z2_min: open
+17:29:20 z_probe: open
+17:29:20 filament: open
+17:29:20 ok
+17:29:20 >> G4 P700
+17:29:21 ok
+17:29:21 >> M119
+17:29:21 Reporting endstop status
+17:29:21 x_min: open
+17:29:21 y_min: open
+17:29:21 z_min: open
+17:29:21 z2_min: open
+17:29:21 z_probe: open
+17:29:21 filament: open
+17:29:21 ok
+17:29:21 >> G4 P700
+17:29:21 ok
+17:29:21 >> M119
+17:29:21 Reporting endstop status
+17:29:21 x_min: open
+17:29:21 y_min: open
+17:29:21 z_min: open
+17:29:21 z2_min: open
+17:29:21 z_probe: open
+17:29:21 filament: open
+17:29:21 ok
+17:29:21 >> G4 P700
+17:29:22 ok
+17:29:22 >> M119
+17:29:22 Reporting endstop status
+17:29:22 x_min: open
+17:29:22 y_min: open
+17:29:22 z_min: open
+17:29:22 z2_min: open
+17:29:22 z_probe: open
+17:29:22 filament: open
+17:29:22 ok
+17:29:22 >> G4 P700
+17:29:23 ok
+17:29:23 >> M119
+17:29:23 Reporting endstop status
+17:29:23 x_min: open
+17:29:23 y_min: open
+17:29:23 z_min: open
+17:29:23 z2_min: open
+17:29:23 z_probe: open
+17:29:23 filament: open
+17:29:23 ok
+17:29:23 >> G4 P700
+17:29:23 ok
+17:29:23 >> M119
+17:29:23 Reporting endstop status
+17:29:23 x_min: open
+17:29:23 y_min: open
+17:29:23 z_min: open
+17:29:23 z2_min: open
+17:29:23 z_probe: open
+17:29:23 filament: open
+17:29:23 ok
+17:29:23 >> G4 P700
+17:29:24 ok
+17:29:24 >> M119
+17:29:24 Reporting endstop status
+17:29:24 x_min: open
+17:29:24 y_min: open
+17:29:24 z_min: open
+17:29:24 z2_min: open
+17:29:24 z_probe: open
+17:29:24 filament: open
+17:29:24 ok
+17:29:24 >> G4 P700
+17:29:25 ok
+17:29:25 >> M119
+17:29:25 Reporting endstop status
+17:29:25 x_min: open
+17:29:25 y_min: open
+17:29:25 z_min: open
+17:29:25 z2_min: open
+17:29:25 z_probe: open
+17:29:25 filament: open
+17:29:25 ok
+17:29:25 >> G4 P700
+17:29:26 ok
+17:29:26 >> M119
+17:29:26 Reporting endstop status
+17:29:26 x_min: open
+17:29:26 y_min: open
+17:29:26 z_min: open
+17:29:26 z2_min: open
+17:29:26 z_probe: open
+17:29:26 filament: open
+17:29:26 ok
+17:29:26 >> G4 P700
+17:29:26 ok
+17:29:26 >> M119
+17:29:26 Reporting endstop status
+17:29:26 x_min: open
+17:29:26 y_min: open
+17:29:26 z_min: open
+17:29:26 z2_min: open
+17:29:26 z_probe: open
+17:29:26 filament: open
+17:29:26 ok
+17:29:26 >> G4 P700
+17:29:27 ok
+17:29:27 >> M119
+17:29:27 Reporting endstop status
+17:29:27 x_min: open
+17:29:27 y_min: open
+17:29:27 z_min: open
+17:29:27 z2_min: open
+17:29:27 z_probe: open
+17:29:27 filament: open
+17:29:27 ok
+17:29:27 >> G4 P700
+17:29:28 ok
+17:29:28 >> M119
+17:29:28 Reporting endstop status
+17:29:28 x_min: open
+17:29:28 y_min: open
+17:29:28 z_min: open
+17:29:28 z2_min: open
+17:29:28 z_probe: open
+17:29:28 filament: open
+17:29:28 ok
+17:29:28 >> G4 P700
+17:29:28 ok
+17:29:28 >> M119
+17:29:28 Reporting endstop status
+17:29:28 x_min: open
+17:29:28 y_min: open
+17:29:28 z_min: open
+17:29:28 z2_min: open
+17:29:28 z_probe: open
+17:29:28 filament: open
+17:29:28 ok
+17:29:28 >> G4 P700
+17:29:29 ok
+17:29:29 >> M119
+17:29:29 Reporting endstop status
+17:29:29 x_min: open
+17:29:29 y_min: open
+17:29:29 z_min: open
+17:29:29 z2_min: open
+17:29:29 z_probe: open
+17:29:29 filament: open
+17:29:29 ok
+17:29:29 >> G4 P700
+17:29:30 ok
+17:29:30 >> M119
+17:29:30 Reporting endstop status
+17:29:30 x_min: open
+17:29:30 y_min: open
+17:29:30 z_min: open
+17:29:30 z2_min: open
+17:29:30 z_probe: open
+17:29:30 filament: open
+17:29:30 ok
+17:29:30 >> G4 P700
+17:29:31 ok
+17:29:31 >> M119
+17:29:31 Reporting endstop status
+17:29:31 x_min: open
+17:29:31 y_min: open
+17:29:31 z_min: open
+17:29:31 z2_min: open
+17:29:31 z_probe: open
+17:29:31 filament: open
+17:29:31 ok
+17:29:31 >> G4 P700
+17:29:31 ok
+17:29:31 >> M119
+17:29:31 Reporting endstop status
+17:29:31 x_min: open
+17:29:31 y_min: open
+17:29:31 z_min: open
+17:29:31 z2_min: open
+17:29:31 z_probe: open
+17:29:31 filament: open
+17:29:31 ok
+17:29:31 >> G4 P700
+17:29:32 ok
+17:29:32 >> M119
+17:29:32 Reporting endstop status
+17:29:32 x_min: open
+17:29:32 y_min: open
+17:29:32 z_min: open
+17:29:32 z2_min: open
+17:29:32 z_probe: open
+17:29:32 filament: open
+17:29:32 ok
+17:29:32 >> G4 P700
+17:29:33 ok
+17:29:33 >> M119
+17:29:33 Reporting endstop status
+17:29:33 x_min: open
+17:29:33 y_min: open
+17:29:33 z_min: open
+17:29:33 z2_min: open
+17:29:33 z_probe: open
+17:29:33 filament: open
+17:29:33 ok
+17:29:33 >> G4 P700
+17:29:33 ok
+17:29:33 >> M119
+17:29:33 Reporting endstop status
+17:29:33 x_min: open
+17:29:33 y_min: open
+17:29:33 z_min: open
+17:29:33 z2_min: open
+17:29:33 z_probe: open
+17:29:33 filament: open
+17:29:33 ok
+17:29:33 >> G4 P700
+17:29:34 ok
+17:29:34 >> M119
+17:29:34 Reporting endstop status
+17:29:34 x_min: open
+17:29:34 y_min: open
+17:29:34 z_min: open
+17:29:34 z2_min: open
+17:29:34 z_probe: open
+17:29:34 filament: open
+17:29:34 ok
+17:29:34 >> G4 P700
+17:29:35 ok
+17:29:35 >> M119
+17:29:35 Reporting endstop status
+17:29:35 x_min: open
+17:29:35 y_min: open
+17:29:35 z_min: open
+17:29:35 z2_min: open
+17:29:35 z_probe: open
+17:29:35 filament: open
+17:29:35 ok
+17:29:35 >> G4 P700
+17:29:35 ok
+17:29:35 >> M119
+17:29:35 Reporting endstop status
+17:29:35 x_min: open
+17:29:35 y_min: open
+17:29:35 z_min: open
+17:29:35 z2_min: open
+17:29:35 z_probe: open
+17:29:35 filament: open
+17:29:35 ok
+17:29:35 >> G4 P700
+17:29:36 ok
+17:29:36 >> M119
+17:29:36 Reporting endstop status
+17:29:36 x_min: open
+17:29:36 y_min: open
+17:29:36 z_min: open
+17:29:36 z2_min: open
+17:29:36 z_probe: open
+17:29:36 filament: open
+17:29:36 ok
+17:29:36 >> G4 P700
+17:29:37 ok
+17:29:37 >> M119
+17:29:37 Reporting endstop status
+17:29:37 x_min: open
+17:29:37 y_min: open
+17:29:37 z_min: open
+17:29:37 z2_min: open
+17:29:37 z_probe: open
+17:29:37 filament: open
+17:29:37 ok
+17:29:37 >> G4 P700
+17:29:38 ok
+17:29:38 >> M119
+17:29:38 Reporting endstop status
+17:29:38 x_min: open
+17:29:38 y_min: open
+17:29:38 z_min: open
+17:29:38 z2_min: open
+17:29:38 z_probe: open
+17:29:38 filament: open
+17:29:38 ok
+17:29:38 >> G4 P700
+17:29:38 ok
+17:29:38 >> M119
+17:29:38 Reporting endstop status
+17:29:38 x_min: open
+17:29:38 y_min: open
+17:29:38 z_min: open
+17:29:38 z2_min: open
+17:29:38 z_probe: open
+17:29:38 filament: open
+17:29:38 ok
+17:29:38 >> G4 P700
+17:29:39 ok
+17:29:39 >> M119
+17:29:39 Reporting endstop status
+17:29:39 x_min: open
+17:29:39 y_min: open
+17:29:39 z_min: open
+17:29:39 z2_min: open
+17:29:39 z_probe: open
+17:29:39 filament: open
+17:29:39 ok
+17:29:39 >> G4 P700
+17:29:40 ok
+17:29:40 >> M119
+17:29:40 Reporting endstop status
+17:29:40 x_min: open
+17:29:40 y_min: open
+17:29:40 z_min: open
+17:29:40 z2_min: open
+17:29:40 z_probe: open
+17:29:40 filament: open
+17:29:40 ok
+17:29:40 >> G4 P700
+17:29:40 ok
+17:29:40 >> M119
+17:29:40 Reporting endstop status
+17:29:40 x_min: open
+17:29:40 y_min: open
+17:29:40 z_min: open
+17:29:40 z2_min: open
+17:29:40 z_probe: open
+17:29:40 filament: open
+17:29:40 ok
+17:29:40 >> G4 P700
+17:29:41 ok
+17:29:41 >> M119
+17:29:41 Reporting endstop status
+17:29:41 x_min: open
+17:29:41 y_min: open
+17:29:41 z_min: open
+17:29:41 z2_min: open
+17:29:41 z_probe: open
+17:29:41 filament: open
+17:29:41 ok
+17:29:41 >> G4 P700
+17:29:42 ok
+17:29:42 >> M119
+17:29:42 Reporting endstop status
+17:29:42 x_min: open
+17:29:42 y_min: open
+17:29:42 z_min: open
+17:29:42 z2_min: open
+17:29:42 z_probe: open
+17:29:42 filament: open
+17:29:42 ok
+17:29:42 >> G4 P700
+17:29:43 ok
+17:29:43 >> M119
+17:29:43 Reporting endstop status
+17:29:43 x_min: open
+17:29:43 y_min: open
+17:29:43 z_min: open
+17:29:43 z2_min: open
+17:29:43 z_probe: open
+17:29:43 filament: open
+17:29:43 ok
+17:29:43 >> G4 P700
+17:29:43 ok
+17:29:43 >> M119
+17:29:43 Reporting endstop status
+17:29:43 x_min: open
+17:29:43 y_min: open
+17:29:43 z_min: open
+17:29:43 z2_min: open
+17:29:43 z_probe: open
+17:29:43 filament: open
+17:29:43 ok
+17:29:43 >> G4 P700
+17:29:44 ok
+17:29:44 >> M119
+17:29:44 Reporting endstop status
+17:29:44 x_min: open
+17:29:44 y_min: open
+17:29:44 z_min: open
+17:29:44 z2_min: open
+17:29:44 z_probe: open
+17:29:44 filament: open
+17:29:44 ok
+17:29:44 >> G4 P700
+17:29:45 ok
+17:29:45 >> M119
+17:29:45 Reporting endstop status
+17:29:45 x_min: open
+17:29:45 y_min: open
+17:29:45 z_min: open
+17:29:45 z2_min: open
+17:29:45 z_probe: open
+17:29:45 filament: open
+17:29:45 ok
+17:29:45 >> G4 P700
+17:29:45 ok
+17:29:45 >> M119
+17:29:45 Reporting endstop status
+17:29:45 x_min: open
+17:29:45 y_min: open
+17:29:45 z_min: open
+17:29:45 z2_min: open
+17:29:45 z_probe: open
+17:29:45 filament: open
+17:29:45 ok
+17:29:45 >> G4 P700
+17:29:46 ok
+17:29:46 >> M119
+17:29:46 Reporting endstop status
+17:29:46 x_min: open
+17:29:46 y_min: open
+17:29:46 z_min: open
+17:29:46 z2_min: open
+17:29:46 z_probe: open
+17:29:46 filament: open
+17:29:46 ok
+17:29:46 >> G4 P700
+17:29:47 ok
+17:29:47 >> M119
+17:29:47 Reporting endstop status
+17:29:47 x_min: open
+17:29:47 y_min: open
+17:29:47 z_min: open
+17:29:47 z2_min: open
+17:29:47 z_probe: open
+17:29:47 filament: open
+17:29:47 ok
+17:29:47 >> G4 P700
+17:29:48 ok
+17:29:48 >> M119
+17:29:48 Reporting endstop status
+17:29:48 x_min: open
+17:29:48 y_min: open
+17:29:48 z_min: open
+17:29:48 z2_min: open
+17:29:48 z_probe: open
+17:29:48 filament: open
+17:29:48 ok
+17:29:48 >> G4 P700
+17:29:48 ok
+17:29:48 >> M119
+17:29:48 Reporting endstop status
+17:29:48 x_min: open
+17:29:48 y_min: open
+17:29:48 z_min: open
+17:29:48 z2_min: open
+17:29:48 z_probe: open
+17:29:48 filament: open
+17:29:48 ok
+17:29:48 >> G4 P700
+17:29:49 ok
+17:29:49 >> M119
+17:29:49 Reporting endstop status
+17:29:49 x_min: open
+17:29:49 y_min: open
+17:29:49 z_min: open
+17:29:49 z2_min: open
+17:29:49 z_probe: open
+17:29:49 filament: open
+17:29:49 ok
+17:29:49 >> G4 P700
+17:29:50 ok
+17:29:50 >> M119
+17:29:50 Reporting endstop status
+17:29:50 x_min: open
+17:29:50 y_min: open
+17:29:50 z_min: open
+17:29:50 z2_min: open
+17:29:50 z_probe: open
+17:29:50 filament: open
+17:29:50 ok
+17:29:50 >> G4 P700
+17:29:50 ok
+17:29:50 >> M119
+17:29:50 Reporting endstop status
+17:29:50 x_min: open
+17:29:50 y_min: open
+17:29:50 z_min: open
+17:29:50 z2_min: open
+17:29:50 z_probe: open
+17:29:50 filament: open
+17:29:50 ok
+17:29:50 >> G4 P700
+17:29:51 ok
+17:29:51 >> M119
+17:29:51 Reporting endstop status
+17:29:51 x_min: open
+17:29:51 y_min: open
+17:29:51 z_min: open
+17:29:51 z2_min: open
+17:29:51 z_probe: open
+17:29:51 filament: open
+17:29:51 ok
+17:29:51 >> G4 P700
+17:29:52 ok
+17:29:52 >> M119
+17:29:52 Reporting endstop status
+17:29:52 x_min: open
+17:29:52 y_min: open
+17:29:52 z_min: open
+17:29:52 z2_min: open
+17:29:52 z_probe: open
+17:29:52 filament: open
+17:29:52 ok
+17:29:52 >> G4 P700
+17:29:53 ok
+17:29:53 >> M119
+17:29:53 Reporting endstop status
+17:29:53 x_min: open
+17:29:53 y_min: open
+17:29:53 z_min: open
+17:29:53 z2_min: open
+17:29:53 z_probe: open
+17:29:53 filament: open
+17:29:53 ok
+17:29:53 >> G4 P700
+17:29:53 ok
+17:29:53 >> M119
+17:29:53 Reporting endstop status
+17:29:53 x_min: open
+17:29:53 y_min: open
+17:29:53 z_min: open
+17:29:53 z2_min: open
+17:29:53 z_probe: open
+17:29:53 filament: open
+17:29:53 ok
+17:29:53 >> G4 P700
+17:29:54 ok
+17:29:54 >> M119
+17:29:54 Reporting endstop status
+17:29:54 x_min: open
+17:29:54 y_min: open
+17:29:54 z_min: open
+17:29:54 z2_min: open
+17:29:54 z_probe: open
+17:29:54 filament: open
+17:29:54 ok
+17:29:54 >> G4 P700
+17:29:55 ok
+17:29:55 >> M119
+17:29:55 Reporting endstop status
+17:29:55 x_min: open
+17:29:55 y_min: open
+17:29:55 z_min: open
+17:29:55 z2_min: open
+17:29:55 z_probe: open
+17:29:55 filament: open
+17:29:55 ok
+17:29:55 >> G4 P700
+17:29:55 ok
+17:29:55 >> M119
+17:29:55 Reporting endstop status
+17:29:55 x_min: open
+17:29:55 y_min: open
+17:29:55 z_min: open
+17:29:55 z2_min: open
+17:29:55 z_probe: open
+17:29:55 filament: open
+17:29:55 ok
+17:29:55 >> G4 P700
+17:29:56 ok
+17:29:56 >> M119
+17:29:56 Reporting endstop status
+17:29:56 x_min: open
+17:29:56 y_min: open
+17:29:56 z_min: open
+17:29:56 z2_min: open
+17:29:56 z_probe: open
+17:29:56 filament: open
+17:29:56 ok
+17:29:56 >> G4 P700
+17:29:57 ok
+17:29:57 >> M119
+17:29:57 Reporting endstop status
+17:29:57 x_min: open
+17:29:57 y_min: open
+17:29:57 z_min: open
+17:29:57 z2_min: open
+17:29:57 z_probe: open
+17:29:57 filament: open
+17:29:57 ok
+17:29:57 >> G4 P700
+17:29:57 ok
+17:29:57 >> M119
+17:29:57 Reporting endstop status
+17:29:57 x_min: open
+17:29:57 y_min: open
+17:29:57 z_min: open
+17:29:57 z2_min: open
+17:29:57 z_probe: open
+17:29:57 filament: open
+17:29:57 ok
+17:29:57 >> G4 P700
+17:29:58 ok
+17:29:58 >> M119
+17:29:58 Reporting endstop status
+17:29:58 x_min: open
+17:29:58 y_min: open
+17:29:58 z_min: open
+17:29:58 z2_min: open
+17:29:58 z_probe: open
+17:29:58 filament: open
+17:29:58 ok
+17:29:58 >> G4 P700
+17:29:59 ok
+17:29:59 >> M119
+17:29:59 Reporting endstop status
+17:29:59 x_min: open
+17:29:59 y_min: open
+17:29:59 z_min: open
+17:29:59 z2_min: open
+17:29:59 z_probe: open
+17:29:59 filament: open
+17:29:59 ok
+17:29:59 >> G4 P700
+17:30:00 ok
+17:30:00 >> M119
+17:30:00 Reporting endstop status
+17:30:00 x_min: open
+17:30:00 y_min: open
+17:30:00 z_min: open
+17:30:00 z2_min: open
+17:30:00 z_probe: open
+17:30:00 filament: open
+17:30:00 ok
+17:30:00 >> G4 P700
+17:30:00 ok
+17:30:00 >> M119
+17:30:00 Reporting endstop status
+17:30:00 x_min: open
+17:30:00 y_min: open
+17:30:00 z_min: open
+17:30:00 z2_min: open
+17:30:00 z_probe: open
+17:30:00 filament: open
+17:30:00 ok
+17:30:00 >> G4 P700
+17:30:01 ok
+17:30:01 >> M119
+17:30:01 Reporting endstop status
+17:30:01 x_min: open
+17:30:01 y_min: open
+17:30:01 z_min: open
+17:30:01 z2_min: open
+17:30:01 z_probe: open
+17:30:01 filament: open
+17:30:01 ok
+17:30:01 >> G4 P700
+17:30:02 ok
+17:30:02 >> M119
+17:30:02 Reporting endstop status
+17:30:02 x_min: open
+17:30:02 y_min: open
+17:30:02 z_min: open
+17:30:02 z2_min: open
+17:30:02 z_probe: open
+17:30:02 filament: open
+17:30:02 ok
+17:30:02 >> G4 P700
+17:30:02 ok
+17:30:02 >> M119
+17:30:02 Reporting endstop status
+17:30:02 x_min: open
+17:30:02 y_min: open
+17:30:02 z_min: open
+17:30:02 z2_min: open
+17:30:02 z_probe: open
+17:30:02 filament: open
+17:30:02 ok
+17:30:02 >> G4 P700
+17:30:03 ok
+17:30:03 >> M119
+17:30:03 Reporting endstop status
+17:30:03 x_min: open
+17:30:03 y_min: open
+17:30:03 z_min: open
+17:30:03 z2_min: open
+17:30:03 z_probe: open
+17:30:03 filament: open
+17:30:03 ok
+17:30:03 >> G4 P700
+17:30:04 ok
+17:30:04 >> M119
+17:30:04 Reporting endstop status
+17:30:04 x_min: open
+17:30:04 y_min: open
+17:30:04 z_min: open
+17:30:04 z2_min: open
+17:30:04 z_probe: open
+17:30:04 filament: open
+17:30:04 ok
+17:30:04 >> G4 P700
+17:30:05 ok
+17:30:05 >> M119
+17:30:05 Reporting endstop status
+17:30:05 x_min: open
+17:30:05 y_min: open
+17:30:05 z_min: open
+17:30:05 z2_min: open
+17:30:05 z_probe: open
+17:30:05 filament: open
+17:30:05 ok
+17:30:05 >> G4 P700
+17:30:05 ok
+17:30:05 >> M119
+17:30:05 Reporting endstop status
+17:30:05 x_min: open
+17:30:05 y_min: open
+17:30:05 z_min: open
+17:30:05 z2_min: open
+17:30:05 z_probe: open
+17:30:05 filament: open
+17:30:05 ok
+17:30:05 >> G4 P700
+17:30:06 ok
+17:30:06 >> M119
+17:30:06 Reporting endstop status
+17:30:06 x_min: open
+17:30:06 y_min: open
+17:30:06 z_min: open
+17:30:06 z2_min: open
+17:30:06 z_probe: open
+17:30:06 filament: open
+17:30:06 ok
+17:30:06 >> G4 P700
+17:30:07 ok
+17:30:07 >> M119
+17:30:07 Reporting endstop status
+17:30:07 x_min: open
+17:30:07 y_min: open
+17:30:07 z_min: open
+17:30:07 z2_min: open
+17:30:07 z_probe: open
+17:30:07 filament: open
+17:30:07 ok
+17:30:07 >> G4 P700
+17:30:07 ok
+17:30:07 >> M119
+17:30:07 Reporting endstop status
+17:30:07 x_min: open
+17:30:07 y_min: open
+17:30:07 z_min: open
+17:30:07 z2_min: open
+17:30:07 z_probe: open
+17:30:07 filament: open
+17:30:07 ok
+17:30:07 >> G4 P700
+17:30:08 ok
+17:30:08 >> M119
+17:30:08 Reporting endstop status
+17:30:08 x_min: open
+17:30:08 y_min: open
+17:30:08 z_min: open
+17:30:08 z2_min: open
+17:30:08 z_probe: open
+17:30:08 filament: open
+17:30:08 ok
+17:30:08 >> G4 P700
+17:30:09 ok
+17:30:09 >> M119
+17:30:09 Reporting endstop status
+17:30:09 x_min: open
+17:30:09 y_min: open
+17:30:09 z_min: open
+17:30:09 z2_min: open
+17:30:09 z_probe: open
+17:30:09 filament: open
+17:30:09 ok
+17:30:09 >> G4 P700
+17:30:09 ok
+17:30:09 >> M119
+17:30:09 Reporting endstop status
+17:30:09 x_min: open
+17:30:09 y_min: open
+17:30:09 z_min: open
+17:30:09 z2_min: open
+17:30:09 z_probe: open
+17:30:09 filament: open
+17:30:09 ok
+17:30:09 >> G4 P700
+17:30:10 ok
+17:30:10 >> M119
+17:30:10 Reporting endstop status
+17:30:10 x_min: open
+17:30:10 y_min: open
+17:30:10 z_min: open
+17:30:10 z2_min: open
+17:30:10 z_probe: open
+17:30:10 filament: open
+17:30:10 ok
+17:30:10 >> G4 P700
+17:30:11 ok
+17:30:11 >> M119
+17:30:11 Reporting endstop status
+17:30:11 x_min: open
+17:30:11 y_min: open
+17:30:11 z_min: open
+17:30:11 z2_min: open
+17:30:11 z_probe: open
+17:30:11 filament: open
+17:30:11 ok
+17:30:11 >> G4 P700
+17:30:12 ok
+17:30:12 >> M119
+17:30:12 Reporting endstop status
+17:30:12 x_min: open
+17:30:12 y_min: open
+17:30:12 z_min: open
+17:30:12 z2_min: open
+17:30:12 z_probe: open
+17:30:12 filament: open
+17:30:12 ok
+17:30:12 >> G4 P700
+17:30:12 ok
+17:30:12 >> M119
+17:30:12 Reporting endstop status
+17:30:12 x_min: open
+17:30:12 y_min: open
+17:30:12 z_min: open
+17:30:12 z2_min: open
+17:30:12 z_probe: open
+17:30:12 filament: open
+17:30:12 ok
+17:30:12 >> G4 P700
+17:30:13 ok
+17:30:13 >> M119
+17:30:13 Reporting endstop status
+17:30:13 x_min: open
+17:30:13 y_min: open
+17:30:13 z_min: open
+17:30:13 z2_min: open
+17:30:13 z_probe: open
+17:30:13 filament: open
+17:30:13 ok
+17:30:13 >> G4 P700
+17:30:14 ok
+17:30:14 >> M119
+17:30:14 Reporting endstop status
+17:30:14 x_min: open
+17:30:14 y_min: open
+17:30:14 z_min: open
+17:30:14 z2_min: open
+17:30:14 z_probe: open
+17:30:14 filament: open
+17:30:14 ok
+17:30:14 >> G4 P700
+17:30:14 ok
+17:30:14 >> M119
+17:30:14 Reporting endstop status
+17:30:14 x_min: open
+17:30:14 y_min: open
+17:30:14 z_min: open
+17:30:14 z2_min: open
+17:30:14 z_probe: open
+17:30:14 filament: open
+17:30:14 ok
+17:30:14 >> G4 P700
+17:30:15 ok
+17:30:15 >> M119
+17:30:15 Reporting endstop status
+17:30:15 x_min: open
+17:30:15 y_min: open
+17:30:15 z_min: open
+17:30:15 z2_min: open
+17:30:15 z_probe: open
+17:30:15 filament: open
+17:30:15 ok
+17:30:15 >> G4 P700
+17:30:16 ok
+17:30:16 >> M119
+17:30:16 Reporting endstop status
+17:30:16 x_min: open
+17:30:16 y_min: open
+17:30:16 z_min: open
+17:30:16 z2_min: open
+17:30:16 z_probe: open
+17:30:16 filament: open
+17:30:16 ok
+17:30:16 >> G4 P700
+17:30:17 ok
+17:30:17 >> M119
+17:30:17 Reporting endstop status
+17:30:17 x_min: open
+17:30:17 y_min: open
+17:30:17 z_min: open
+17:30:17 z2_min: open
+17:30:17 z_probe: open
+17:30:17 filament: open
+17:30:17 ok
+17:30:17 >> G4 P700
+17:30:17 ok
+17:30:17 >> M119
+17:30:17 Reporting endstop status
+17:30:17 x_min: open
+17:30:17 y_min: open
+17:30:17 z_min: open
+17:30:17 z2_min: open
+17:30:17 z_probe: open
+17:30:17 filament: open
+17:30:17 ok
+17:30:17 >> G4 P700
+17:30:18 ok
+17:30:18 >> M119
+17:30:18 Reporting endstop status
+17:30:18 x_min: open
+17:30:18 y_min: open
+17:30:18 z_min: open
+17:30:18 z2_min: open
+17:30:18 z_probe: open
+17:30:18 filament: open
+17:30:18 ok
+17:30:18 >> G4 P700
+17:30:19 ok
+17:30:19 >> M119
+17:30:19 Reporting endstop status
+17:30:19 x_min: open
+17:30:19 y_min: open
+17:30:19 z_min: open
+17:30:19 z2_min: open
+17:30:19 z_probe: open
+17:30:19 filament: open
+17:30:19 ok
+17:30:19 >> G4 P700
+17:30:19 ok
+17:30:19 >> M119
+17:30:19 Reporting endstop status
+17:30:19 x_min: open
+17:30:19 y_min: open
+17:30:19 z_min: open
+17:30:19 z2_min: open
+17:30:19 z_probe: open
+17:30:19 filament: open
+17:30:19 ok
+17:30:19 >> G4 P700
+17:30:20 ok
+17:30:20 >> M119
+17:30:20 Reporting endstop status
+17:30:20 x_min: open
+17:30:20 y_min: open
+17:30:20 z_min: open
+17:30:20 z2_min: open
+17:30:20 z_probe: open
+17:30:20 filament: open
+17:30:20 ok
+17:30:20 >> G4 P700
+17:30:21 ok
+17:30:21 >> M119
+17:30:21 Reporting endstop status
+17:30:21 x_min: open
+17:30:21 y_min: open
+17:30:21 z_min: open
+17:30:21 z2_min: open
+17:30:21 z_probe: TRIGGERED
+17:30:21 filament: open
+17:30:21 ok
+17:30:21 >> G4 P700
+17:30:21 ok
+17:30:21 >> M119
+17:30:21 Reporting endstop status
+17:30:21 x_min: open
+17:30:21 y_min: open
+17:30:21 z_min: open
+17:30:21 z2_min: open
+17:30:21 z_probe: TRIGGERED
+17:30:21 filament: open
+17:30:21 ok
+17:30:21 >> G4 P700
+17:30:22 ok
+17:30:22 >> M119
+17:30:22 Reporting endstop status
+17:30:22 x_min: open
+17:30:22 y_min: open
+17:30:22 z_min: open
+17:30:22 z2_min: open
+17:30:22 z_probe: open
+17:30:22 filament: open
+17:30:22 ok
+17:30:22 >> G4 P700
+17:30:23 ok
+17:30:23 >> M119
+17:30:23 Reporting endstop status
+17:30:23 x_min: open
+17:30:23 y_min: open
+17:30:23 z_min: open
+17:30:23 z2_min: open
+17:30:23 z_probe: open
+17:30:23 filament: open
+17:30:23 ok
+17:30:23 >> G4 P700
+17:30:24 ok
+17:30:24 >> M119
+17:30:24 Reporting endstop status
+17:30:24 x_min: open
+17:30:24 y_min: open
+17:30:24 z_min: open
+17:30:24 z2_min: open
+17:30:24 z_probe: TRIGGERED
+17:30:24 filament: open
+17:30:24 ok
+17:30:24 >> G4 P700
+17:30:24 ok
+17:30:24 >> M119
+17:30:24 Reporting endstop status
+17:30:24 x_min: open
+17:30:24 y_min: open
+17:30:24 z_min: open
+17:30:24 z2_min: open
+17:30:24 z_probe: TRIGGERED
+17:30:24 filament: open
+17:30:24 ok
+17:30:24 >> G4 P700
+17:30:25 ok
+17:30:25 >> M119
+17:30:25 Reporting endstop status
+17:30:25 x_min: open
+17:30:25 y_min: open
+17:30:25 z_min: open
+17:30:25 z2_min: open
+17:30:25 z_probe: TRIGGERED
+17:30:25 filament: open
+17:30:25 ok
+17:30:25 >> G4 P700
+17:30:26 ok
+17:30:26 >> M119
+17:30:26 Reporting endstop status
+17:30:26 x_min: open
+17:30:26 y_min: open
+17:30:26 z_min: open
+17:30:26 z2_min: open
+17:30:26 z_probe: open
+17:30:26 filament: open
+17:30:26 ok
+17:30:26 >> G4 P700
+17:30:26 ok
+17:30:26 >> M119
+17:30:26 Reporting endstop status
+17:30:26 x_min: open
+17:30:26 y_min: open
+17:30:26 z_min: open
+17:30:26 z2_min: open
+17:30:26 z_probe: open
+17:30:26 filament: open
+17:30:26 ok
+17:30:26 >> G4 P700
+17:30:27 ok
+17:30:27 >> M119
+17:30:27 Reporting endstop status
+17:30:27 x_min: open
+17:30:27 y_min: open
+17:30:27 z_min: open
+17:30:27 z2_min: open
+17:30:27 z_probe: open
+17:30:27 filament: open
+17:30:27 ok
+17:30:27 >> G4 P700
+17:30:28 ok
+17:30:28 >> M119
+17:30:28 Reporting endstop status
+17:30:28 x_min: open
+17:30:28 y_min: open
+17:30:28 z_min: open
+17:30:28 z2_min: open
+17:30:28 z_probe: TRIGGERED
+17:30:28 filament: open
+17:30:28 ok
+17:30:28 >> G4 P700
+17:30:29 ok
+17:30:29 >> M119
+17:30:29 Reporting endstop status
+17:30:29 x_min: open
+17:30:29 y_min: open
+17:30:29 z_min: open
+17:30:29 z2_min: open
+17:30:29 z_probe: TRIGGERED
+17:30:29 filament: open
+17:30:29 ok
+17:30:29 >> G4 P700
+17:30:29 ok
+17:30:29 >> M119
+17:30:29 Reporting endstop status
+17:30:29 x_min: open
+17:30:29 y_min: open
+17:30:29 z_min: open
+17:30:29 z2_min: open
+17:30:29 z_probe: TRIGGERED
+17:30:29 filament: open
+17:30:29 ok
+17:30:29 >> G4 P700
+17:30:30 ok
+17:30:30 >> M119
+17:30:30 Reporting endstop status
+17:30:30 x_min: open
+17:30:30 y_min: open
+17:30:30 z_min: open
+17:30:30 z2_min: open
+17:30:30 z_probe: open
+17:30:30 filament: open
+17:30:30 ok
+17:30:30 >> G4 P700
+17:30:31 ok
+17:30:31 >> M119
+17:30:31 Reporting endstop status
+17:30:31 x_min: open
+17:30:31 y_min: open
+17:30:31 z_min: open
+17:30:31 z2_min: open
+17:30:31 z_probe: open
+17:30:31 filament: open
+17:30:31 ok
+17:30:31 >> G4 P700
+17:30:31 ok
+17:30:31 >> M119
+17:30:31 Reporting endstop status
+17:30:31 x_min: open
+17:30:31 y_min: open
+17:30:31 z_min: open
+17:30:31 z2_min: open
+17:30:31 z_probe: open
+17:30:31 filament: open
+17:30:31 ok
+17:30:31 >> G4 P700
+17:30:32 ok
+17:30:32 >> M119
+17:30:32 Reporting endstop status
+17:30:32 x_min: open
+17:30:32 y_min: open
+17:30:32 z_min: open
+17:30:32 z2_min: open
+17:30:32 z_probe: open
+17:30:32 filament: open
+17:30:32 ok
+17:30:32 >> G4 P700
+17:30:33 ok
+17:30:33 >> M119
+17:30:33 Reporting endstop status
+17:30:33 x_min: open
+17:30:33 y_min: open
+17:30:33 z_min: open
+17:30:33 z2_min: open
+17:30:33 z_probe: open
+17:30:33 filament: open
+17:30:33 ok
+17:30:33 >> G4 P700
+17:30:33 ok
+17:30:33 >> M119
+17:30:33 Reporting endstop status
+17:30:33 x_min: open
+17:30:33 y_min: open
+17:30:33 z_min: open
+17:30:33 z2_min: open
+17:30:33 z_probe: open
+17:30:33 filament: open
+17:30:33 ok
+17:30:33 >> G4 P700
+17:30:34 ok
+17:30:34 >> M119
+17:30:34 Reporting endstop status
+17:30:34 x_min: open
+17:30:34 y_min: open
+17:30:34 z_min: open
+17:30:34 z2_min: open
+17:30:34 z_probe: open
+17:30:34 filament: open
+17:30:34 ok
+17:30:34 >> G4 P700
+17:30:35 ok
+17:30:35 >> M119
+17:30:35 Reporting endstop status
+17:30:35 x_min: open
+17:30:35 y_min: open
+17:30:35 z_min: open
+17:30:35 z2_min: open
+17:30:35 z_probe: open
+17:30:35 filament: open
+17:30:35 ok
+17:30:35 >> G4 P700
+17:30:36 ok
+17:30:36 >> M119
+17:30:36 Reporting endstop status
+17:30:36 x_min: open
+17:30:36 y_min: open
+17:30:36 z_min: open
+17:30:36 z2_min: open
+17:30:36 z_probe: open
+17:30:36 filament: open
+17:30:36 ok
+17:30:36 >> G4 P700
+17:30:36 ok
+17:30:36 >> M119
+17:30:36 Reporting endstop status
+17:30:36 x_min: open
+17:30:36 y_min: open
+17:30:36 z_min: open
+17:30:36 z2_min: open
+17:30:36 z_probe: open
+17:30:36 filament: open
+17:30:36 ok
+17:30:36 >> G4 P700
+17:30:37 ok
+17:30:43 >> G28
+17:30:48 echo:busy: processing
+17:30:53 echo:busy: processing
+17:30:58 echo:busy: processing
+17:31:03 echo:busy: processing
+17:31:08 echo:busy: processing
+17:31:10 X:-10.00 Y:0.00 Z:0.00 E:0.00 Count X:-800 Y:0 Z:0
+17:31:10 ok
+17:31:10 >> G90
+17:31:10 ok
+17:31:10 >> G1 Z40 F600
+17:31:10 ok
+17:31:10 >> M400
+17:31:14 ok
+17:31:14 >> M114
+17:31:14 X:-10.00 Y:0.00 Z:40.00 E:0.00 Count X:-800 Y:0 Z:16000
+17:31:14 ok
+17:31:14 >> M105
+17:31:14 ok T:30.83 /0.00 B:60.10 /60.00 @:0 B@:80
+17:32:30 >> M105
+17:32:30 ok T:29.80 /0.00 B:60.96 /60.00 @:0 B@:40
+17:32:30 >> M119
+17:32:30 Reporting endstop status
+17:32:30 x_min: TRIGGERED
+17:32:30 y_min: TRIGGERED
+17:32:31 z_min: open
+17:32:31 z2_min: open
+17:32:31 z_probe: open
+17:32:31 filament: open
+17:32:31 ok
+17:32:39 >> G29
+17:32:39 //action:notification Probing Point 1/25
+17:32:44 echo:busy: processing
+17:32:46 //action:notification Probing Point 2/25
+17:32:49 echo:busy: processing
+17:32:49 //action:notification Probing Point 3/25
+17:32:52 //action:notification Probing Point 4/25
+17:32:54 echo:busy: processing
+17:32:55 //action:notification Probing Point 5/25
+17:32:59 //action:notification Probing Point 6/25
+17:32:59 echo:busy: processing
+17:33:02 //action:notification Probing Point 7/25
+17:33:04 echo:busy: processing
+17:33:05 //action:notification Probing Point 8/25
+17:33:08 //action:notification Probing Point 9/25
+17:33:09 echo:busy: processing
+17:33:11 //action:notification Probing Point 10/25
+17:33:14 echo:busy: processing
+17:33:14 //action:notification Probing Point 11/25
+17:33:17 //action:notification Probing Point 12/25
+17:33:19 echo:busy: processing
+17:33:21 //action:notification Probing Point 13/25
+17:33:24 //action:notification Probing Point 14/25
+17:33:24 echo:busy: processing
+17:33:27 //action:notification Probing Point 15/25
+17:33:29 echo:busy: processing
+17:33:30 //action:notification Probing Point 16/25
+17:33:33 //action:notification Probing Point 17/25
+17:33:34 echo:busy: processing
+17:33:36 //action:notification Probing Point 18/25
+17:33:39 echo:busy: processing
+17:33:39 //action:notification Probing Point 19/25
+17:33:43 //action:notification Probing Point 20/25
+17:33:44 echo:busy: processing
+17:33:46 //action:notification Probing Point 21/25
+17:33:49 //action:notification Probing Point 22/25
+17:33:49 echo:busy: processing
+17:33:52 //action:notification Probing Point 23/25
+17:33:54 echo:busy: processing
+17:33:55 //action:notification Probing Point 24/25
+17:33:58 //action:notification Probing Point 25/25
+17:33:59 echo:busy: processing
+17:34:01 //action:notification Knutwurst's Anycubic Printer Ready.
+17:34:04 Bilinear Leveling Grid:
+17:34:04 0      1      2      3      4
+17:34:04 0 -2.307 -2.515 -2.625 -2.550 -2.492
+17:34:04 1 -2.405 -2.592 -2.670 -2.595 -2.527
+17:34:04 2 -2.347 -2.515 -2.552 -2.545 -2.460
+17:34:04 3 -2.195 -2.397 -2.480 -2.437 -2.367
+17:34:04 4 -1.912 -2.167 -2.307 -2.295 -2.200
+17:34:04 X:385.00 Y:385.00 Z:39.00 E:0.00 Count X:30800 Y:38500 Z:14720
+17:34:04 ok
+17:34:04 >> G90
+17:34:04 ok
+17:34:04 >> G1 Z40 F600
+17:34:04 ok
+17:34:04 >> M400
+17:34:04 ok
+17:34:04 >> M412 S1
+17:34:04 ok
+17:34:04 >> M500
+17:34:04 echo:Settings Stored (731 bytes; crc 22607)
+17:34:04 //action:notification Settings Stored
+17:34:04 //action:notification Settings Stored
+17:34:04 ok
+17:34:04 >> M420 V
+17:34:04 Bilinear Leveling Grid:
+17:34:04 0      1      2      3      4
+17:34:04 0 -2.307 -2.515 -2.625 -2.550 -2.492
+17:34:04 1 -2.405 -2.592 -2.670 -2.595 -2.527
+17:34:04 2 -2.347 -2.515 -2.552 -2.545 -2.460
+17:34:04 3 -2.195 -2.397 -2.480 -2.437 -2.367
+17:34:04 4 -1.912 -2.167 -2.307 -2.295 -2.200
+17:34:04 echo:Bed Leveling ON
+17:34:04 echo:Fade Height OFF
+17:34:04 ok
+17:34:04 >> M105
+17:34:04 ok T:29.26 /0.00 B:60.25 /60.00 @:0 B@:42
+17:47:24 >> M105
+17:47:24 ok T:28.04 /0.00 B:60.00 /60.00 @:0 B@:31
+17:47:24 >> M119
+17:47:24 Reporting endstop status
+17:47:24 x_min: open
+17:47:24 y_min: open
+17:47:24 z_min: open
+17:47:24 z2_min: open
+17:47:24 z_probe: open
+17:47:24 filament: open
+17:47:24 ok
+17:47:31 >> G29
+17:47:31 //action:notification Probing Point 1/25
+17:47:36 echo:busy: processing
+17:47:41 echo:busy: processing
+17:47:41 //action:notification Probing Point 2/25
+17:47:45 //action:notification Probing Point 3/25
+17:47:46 echo:busy: processing
+17:47:48 //action:notification Probing Point 4/25
+17:47:51 //action:notification Probing Point 5/25
+17:47:51 echo:busy: processing
+17:47:54 //action:notification Probing Point 6/25
+17:47:56 echo:busy: processing
+17:47:57 //action:notification Probing Point 7/25
+17:48:00 //action:notification Probing Point 8/25
+17:48:01 echo:busy: processing
+17:48:04 //action:notification Probing Point 9/25
+17:48:06 echo:busy: processing
+17:48:07 //action:notification Probing Point 10/25
+17:48:10 //action:notification Probing Point 11/25
+17:48:11 echo:busy: processing
+17:48:13 //action:notification Probing Point 12/25
+17:48:16 //action:notification Probing Point 13/25
+17:48:16 echo:busy: processing
+17:48:19 //action:notification Probing Point 14/25
+17:48:21 echo:busy: processing
+17:48:22 //action:notification Probing Point 15/25
+17:48:26 //action:notification Probing Point 16/25
+17:48:26 echo:busy: processing
+17:48:29 //action:notification Probing Point 17/25
+17:48:31 echo:busy: processing
+17:48:32 //action:notification Probing Point 18/25
+17:48:35 //action:notification Probing Point 19/25
+17:48:36 echo:busy: processing
+17:48:38 //action:notification Probing Point 20/25
+17:48:41 //action:notification Probing Point 21/25
+17:48:41 echo:busy: processing
+17:48:44 //action:notification Probing Point 22/25
+17:48:46 echo:busy: processing
+17:48:47 //action:notification Probing Point 23/25
+17:48:51 //action:notification Probing Point 24/25
+17:48:51 echo:busy: processing
+17:48:54 //action:notification Probing Point 25/25
+17:48:56 echo:busy: processing
+17:48:57 //action:notification Knutwurst's Anycubic Printer Ready.
+17:48:59 Bilinear Leveling Grid:
+17:48:59 0      1      2      3      4
+17:48:59 0 -2.837 -3.070 -3.235 -3.242 -3.235
+17:48:59 1 -2.780 -3.002 -3.150 -3.167 -3.180
+17:48:59 2 -2.545 -2.762 -2.920 -2.982 -2.990
+17:48:59 3 -2.167 -2.472 -2.677 -2.742 -2.750
+17:48:59 4 -1.737 -2.097 -2.367 -2.467 -2.470
+17:48:59 X:385.00 Y:385.00 Z:39.27 E:0.00 Count X:30800 Y:38500 Z:14720
+17:48:59 ok
+17:48:59 >> G90
+17:48:59 ok
+17:48:59 >> G1 Z40 F600
+17:48:59 ok
+17:48:59 >> M400
+17:49:00 ok
+17:49:00 >> M500
+17:49:00 echo:Settings Stored (731 bytes; crc 58209)
+17:49:00 //action:notification Settings Stored
+17:49:00 //action:notification Settings Stored
+17:49:00 ok
+17:49:00 >> M105
+17:49:00 ok T:28.15 /0.00 B:60.00 /60.00 @:0 B@:30
+17:54:03 >> M105
+17:54:03 ok T:28.21 /0.00 B:59.99 /60.00 @:0 B@:36
+17:54:03 >> M119
+17:54:03 Reporting endstop status
+17:54:03 x_min: open
+17:54:03 y_min: open
+17:54:03 z_min: open
+17:54:03 z2_min: open
+17:54:03 z_probe: open
+17:54:03 filament: open
+17:54:03 ok
+17:54:03 >> G29
+17:54:03 //action:notification Probing Point 1/25
+17:54:08 echo:busy: processing
+17:54:13 echo:busy: processing
+17:54:13 //action:notification Probing Point 2/25
+17:54:16 //action:notification Probing Point 3/25
+17:54:18 echo:busy: processing
+17:54:19 //action:notification Probing Point 4/25
+17:54:23 //action:notification Probing Point 5/25
+17:54:23 echo:busy: processing
+17:54:26 //action:notification Probing Point 6/25
+17:54:28 echo:busy: processing
+17:54:29 //action:notification Probing Point 7/25
+17:54:32 //action:notification Probing Point 8/25
+17:54:33 echo:busy: processing
+17:54:35 //action:notification Probing Point 9/25
+17:54:38 echo:busy: processing
+17:54:38 //action:notification Probing Point 10/25
+17:54:41 //action:notification Probing Point 11/25
+17:54:43 echo:busy: processing
+17:54:45 //action:notification Probing Point 12/25
+17:54:48 //action:notification Probing Point 13/25
+17:54:48 echo:busy: processing
+17:54:51 //action:notification Probing Point 14/25
+17:54:53 echo:busy: processing
+17:54:54 //action:notification Probing Point 15/25
+17:54:57 //action:notification Probing Point 16/25
+17:54:58 echo:busy: processing
+17:55:00 //action:notification Probing Point 17/25
+17:55:03 echo:busy: processing
+17:55:03 //action:notification Probing Point 18/25
+17:55:07 //action:notification Probing Point 19/25
+17:55:08 echo:busy: processing
+17:55:10 //action:notification Probing Point 20/25
+17:55:13 //action:notification Probing Point 21/25
+17:55:13 echo:busy: processing
+17:55:16 //action:notification Probing Point 22/25
+17:55:18 echo:busy: processing
+17:55:19 //action:notification Probing Point 23/25
+17:55:22 //action:notification Probing Point 24/25
+17:55:23 echo:busy: processing
+17:55:26 //action:notification Probing Point 25/25
+17:55:28 echo:busy: processing
+17:55:29 //action:notification Knutwurst's Anycubic Printer Ready.
+17:55:31 Bilinear Leveling Grid:
+17:55:31 0      1      2      3      4
+17:55:31 0 -1.817 -2.005 -2.067 -1.977 -1.852
+17:55:31 1 -2.077 -2.207 -2.262 -2.177 -2.082
+17:55:31 2 -2.130 -2.280 -2.322 -2.275 -2.185
+17:55:31 3 -2.067 -2.275 -2.375 -2.320 -2.210
+17:55:31 4 -1.955 -2.197 -2.360 -2.315 -2.205
+17:55:31 X:385.00 Y:385.00 Z:39.00 E:0.00 Count X:30800 Y:38500 Z:14720
+17:55:31 ok
+17:55:31 >> G90
+17:55:31 ok
+17:55:31 >> G1 Z40 F600
+17:55:31 ok
+17:55:31 >> M400
+17:55:31 ok
+17:55:31 >> M500
+17:55:32 echo:Settings Stored (731 bytes; crc 3695)
+17:55:32 //action:notification Settings Stored
+17:55:32 //action:notification Settings Stored
+17:55:32 ok
+17:55:32 >> M105
+17:55:32 ok T:28.32 /0.00 B:59.96 /60.00 @:0 B@:34
+17:57:10 >> M105
+17:57:10 ok T:28.15 /0.00 B:60.00 /60.00 @:0 B@:35
+17:57:10 >> M119
+17:57:10 Reporting endstop status
+17:57:10 x_min: open
+17:57:10 y_min: open
+17:57:10 z_min: open
+17:57:10 z2_min: open
+17:57:10 z_probe: open
+17:57:10 filament: open
+17:57:10 ok
+17:57:10 >> G29
+17:57:10 //action:notification Probing Point 1/25
+17:57:15 echo:busy: processing
+17:57:20 echo:busy: processing
+17:57:20 //action:notification Probing Point 2/25
+17:57:23 //action:notification Probing Point 3/25
+17:57:25 echo:busy: processing
+17:57:26 //action:notification Probing Point 4/25
+17:57:29 //action:notification Probing Point 5/25
+17:57:30 echo:busy: processing
+17:57:33 //action:notification Probing Point 6/25
+17:57:35 echo:busy: processing
+17:57:36 //action:notification Probing Point 7/25
+17:57:39 //action:notification Probing Point 8/25
+17:57:40 echo:busy: processing
+17:57:42 //action:notification Probing Point 9/25
+17:57:45 echo:busy: processing
+17:57:45 //action:notification Probing Point 10/25
+17:57:48 //action:notification Probing Point 11/25
+17:57:50 echo:busy: processing
+17:57:51 //action:notification Probing Point 12/25
+17:57:55 //action:notification Probing Point 13/25
+17:57:55 echo:busy: processing
+17:57:58 //action:notification Probing Point 14/25
+17:58:00 echo:busy: processing
+17:58:01 //action:notification Probing Point 15/25
+17:58:04 //action:notification Probing Point 16/25
+17:58:05 echo:busy: processing
+17:58:07 //action:notification Probing Point 17/25
+17:58:10 echo:busy: processing
+17:58:10 //action:notification Probing Point 18/25
+17:58:14 //action:notification Probing Point 19/25
+17:58:15 echo:busy: processing
+17:58:17 //action:notification Probing Point 20/25
+17:58:20 //action:notification Probing Point 21/25
+17:58:20 echo:busy: processing
+17:58:23 //action:notification Probing Point 22/25
+17:58:25 echo:busy: processing
+17:58:26 //action:notification Probing Point 23/25
+17:58:29 //action:notification Probing Point 24/25
+17:58:30 echo:busy: processing
+17:58:32 //action:notification Probing Point 25/25
+17:58:35 echo:busy: processing
+17:58:36 //action:notification Knutwurst's Anycubic Printer Ready.
+17:58:38 Bilinear Leveling Grid:
+17:58:38 0      1      2      3      4
+17:58:38 0 -1.857 -2.017 -2.087 -1.982 -1.852
+17:58:38 1 -1.980 -2.100 -2.148 -2.065 -1.960
+17:58:38 2 -1.922 -2.042 -2.112 -2.045 -1.945
+17:58:38 3 -1.740 -1.922 -2.030 -1.982 -1.862
+17:58:38 4 -1.505 -1.722 -1.902 -1.880 -1.785
+17:58:38 X:385.00 Y:385.00 Z:38.59 E:0.00 Count X:30800 Y:38500 Z:14720
+17:58:38 ok
+17:58:38 >> G90
+17:58:38 ok
+17:58:38 >> G1 Z40 F600
+17:58:38 ok
+17:58:38 >> M400
+17:58:38 ok
+17:58:38 >> M500
+17:58:38 echo:Settings Stored (731 bytes; crc 42567)
+17:58:38 //action:notification Settings Stored
+17:58:38 //action:notification Settings Stored
+17:58:38 ok
+17:58:38 >> M105
+17:58:39 ok T:28.18 /0.00 B:59.91 /60.00 @:0 B@:47
+17:59:34 >> M105
+17:59:34 ok T:28.04 /0.00 B:60.00 /60.00 @:0 B@:36
+17:59:34 >> G29
+17:59:34 //action:notification Probing Point 1/25
+17:59:39 echo:busy: processing
+17:59:44 echo:busy: processing
+17:59:44 //action:notification Probing Point 2/25
+17:59:47 //action:notification Probing Point 3/25
+17:59:49 echo:busy: processing
+17:59:51 //action:notification Probing Point 4/25
+17:59:54 //action:notification Probing Point 5/25
+17:59:54 echo:busy: processing
+17:59:57 //action:notification Probing Point 6/25
+17:59:59 echo:busy: processing
+18:00:00 //action:notification Probing Point 7/25
+18:00:03 //action:notification Probing Point 8/25
+18:00:04 echo:busy: processing
+18:00:06 //action:notification Probing Point 9/25
+18:00:09 echo:busy: processing
+18:00:09 //action:notification Probing Point 10/25
+18:00:13 //action:notification Probing Point 11/25
+18:00:14 echo:busy: processing
+18:00:16 //action:notification Probing Point 12/25
+18:00:19 //action:notification Probing Point 13/25
+18:00:19 echo:busy: processing
+18:00:22 //action:notification Probing Point 14/25
+18:00:24 echo:busy: processing
+18:00:25 //action:notification Probing Point 15/25
+18:00:28 //action:notification Probing Point 16/25
+18:00:29 echo:busy: processing
+18:00:31 //action:notification Probing Point 17/25
+18:00:34 echo:busy: processing
+18:00:35 //action:notification Probing Point 18/25
+18:00:38 //action:notification Probing Point 19/25
+18:00:39 echo:busy: processing
+18:00:41 //action:notification Probing Point 20/25
+18:00:44 //action:notification Probing Point 21/25
+18:00:44 echo:busy: processing
+18:00:47 //action:notification Probing Point 22/25
+18:00:49 echo:busy: processing
+18:00:50 //action:notification Probing Point 23/25
+18:00:53 //action:notification Probing Point 24/25
+18:00:54 echo:busy: processing
+18:00:57 //action:notification Probing Point 25/25
+18:00:59 echo:busy: processing
+18:01:00 //action:notification Knutwurst's Anycubic Printer Ready.
+18:01:02 Bilinear Leveling Grid:
+18:01:02 0      1      2      3      4
+18:01:02 0 -1.852 -2.015 -2.097 -1.992 -1.862
+18:01:02 1 -2.017 -2.127 -2.180 -2.090 -1.985
+18:01:02 2 -1.975 -2.110 -2.170 -2.095 -1.987
+18:01:02 3 -1.827 -2.015 -2.117 -2.050 -1.915
+18:01:02 4 -1.627 -1.850 -2.012 -1.957 -1.832
+18:01:02 X:385.00 Y:385.00 Z:38.63 E:0.00 Count X:30800 Y:38500 Z:14720
+18:01:02 ok
+18:01:02 >> G90
+18:01:02 ok
+18:01:02 >> G1 Z40 F600
+18:01:02 ok
+18:01:02 >> M400
+18:01:02 ok
+18:01:02 >> M500
+18:01:03 echo:Settings Stored (731 bytes; crc 2039)
+18:01:03 //action:notification Settings Stored
+18:01:03 //action:notification Settings Stored
+18:01:03 ok
+18:01:03 >> M105
+18:01:03 ok T:28.07 /0.00 B:60.00 /60.00 @:0 B@:32
+18:02:17 >> M105
+18:02:17 ok T:28.07 /0.00 B:60.01 /60.00 @:0 B@:24
+18:02:17 >> G29
+18:02:17 //action:notification Probing Point 1/25
+18:02:22 echo:busy: processing
+18:02:27 echo:busy: processing
+18:02:27 //action:notification Probing Point 2/25
+18:02:30 //action:notification Probing Point 3/25
+18:02:32 echo:busy: processing
+18:02:33 //action:notification Probing Point 4/25
+18:02:36 //action:notification Probing Point 5/25
+18:02:37 echo:busy: processing
+18:02:40 //action:notification Probing Point 6/25
+18:02:42 echo:busy: processing
+18:02:43 //action:notification Probing Point 7/25
+18:02:46 //action:notification Probing Point 8/25
+18:02:47 echo:busy: processing
+18:02:49 //action:notification Probing Point 9/25
+18:02:52 echo:busy: processing
+18:02:52 //action:notification Probing Point 10/25
+18:02:55 //action:notification Probing Point 11/25
+18:02:57 echo:busy: processing
+18:02:58 //action:notification Probing Point 12/25
+18:03:02 //action:notification Probing Point 13/25
+18:03:02 echo:busy: processing
+18:03:05 //action:notification Probing Point 14/25
+18:03:07 echo:busy: processing
+18:03:08 //action:notification Probing Point 15/25
+18:03:11 //action:notification Probing Point 16/25
+18:03:12 echo:busy: processing
+18:03:14 //action:notification Probing Point 17/25
+18:03:17 echo:busy: processing
+18:03:17 //action:notification Probing Point 18/25
+18:03:20 //action:notification Probing Point 19/25
+18:03:22 echo:busy: processing
+18:03:24 //action:notification Probing Point 20/25
+18:03:27 echo:busy: processing
+18:03:27 //action:notification Probing Point 21/25
+18:03:30 //action:notification Probing Point 22/25
+18:03:32 echo:busy: processing
+18:03:33 //action:notification Probing Point 23/25
+18:03:36 //action:notification Probing Point 24/25
+18:03:37 echo:busy: processing
+18:03:39 //action:notification Probing Point 25/25
+18:03:42 echo:busy: processing
+18:03:42 //action:notification Knutwurst's Anycubic Printer Ready.
+18:03:45 Bilinear Leveling Grid:
+18:03:45 0      1      2      3      4
+18:03:45 0 -1.855 -2.023 -2.097 -1.982 -1.847
+18:03:45 1 -2.040 -2.155 -2.200 -2.100 -1.985
+18:03:45 2 -2.040 -2.150 -2.200 -2.115 -1.990
+18:03:45 3 -1.912 -2.090 -2.172 -2.085 -1.932
+18:03:45 4 -1.737 -1.950 -2.087 -2.007 -1.872
+18:03:45 X:385.00 Y:385.00 Z:38.67 E:0.00 Count X:30800 Y:38500 Z:14720
+18:03:45 ok
+18:03:45 >> G90
+18:03:45 ok
+18:03:45 >> G1 Z40 F600
+18:03:45 ok
+18:03:45 >> M400
+18:03:45 ok
+18:03:45 >> M500
+18:03:45 echo:Settings Stored (731 bytes; crc 47836)
+18:03:45 //action:notification Settings Stored
+18:03:45 //action:notification Settings Stored
+18:03:45 ok
+18:03:45 >> M105
+18:03:45 ok T:28.15 /0.00 B:59.99 /60.00 @:0 B@:37
+18:05:26 >> M105
+18:05:26 ok T:28.15 /0.00 B:60.00 /60.00 @:0 B@:31
+18:05:26 >> G29
+18:05:26 //action:notification Probing Point 1/25
+18:05:31 echo:busy: processing
+18:05:36 echo:busy: processing
+18:05:36 //action:notification Probing Point 2/25
+18:05:39 //action:notification Probing Point 3/25
+18:05:41 echo:busy: processing
+18:05:43 //action:notification Probing Point 4/25
+18:05:46 //action:notification Probing Point 5/25
+18:05:46 echo:busy: processing
+18:05:49 //action:notification Probing Point 6/25
+18:05:51 echo:busy: processing
+18:05:52 //action:notification Probing Point 7/25
+18:05:55 //action:notification Probing Point 8/25
+18:05:56 echo:busy: processing
+18:05:58 //action:notification Probing Point 9/25
+18:06:01 echo:busy: processing
+18:06:01 //action:notification Probing Point 10/25
+18:06:05 //action:notification Probing Point 11/25
+18:06:06 echo:busy: processing
+18:06:08 //action:notification Probing Point 12/25
+18:06:11 //action:notification Probing Point 13/25
+18:06:11 echo:busy: processing
+18:06:14 //action:notification Probing Point 14/25
+18:06:16 echo:busy: processing
+18:06:17 //action:notification Probing Point 15/25
+18:06:20 //action:notification Probing Point 16/25
+18:06:21 echo:busy: processing
+18:06:23 //action:notification Probing Point 17/25
+18:06:26 echo:busy: processing
+18:06:27 //action:notification Probing Point 18/25
+18:06:30 //action:notification Probing Point 19/25
+18:06:31 echo:busy: processing
+18:06:33 //action:notification Probing Point 20/25
+18:06:36 echo:busy: processing
+18:06:36 //action:notification Probing Point 21/25
+18:06:39 //action:notification Probing Point 22/25
+18:06:41 echo:busy: processing
+18:06:42 //action:notification Probing Point 23/25
+18:06:46 //action:notification Probing Point 24/25
+18:06:46 echo:busy: processing
+18:06:49 //action:notification Probing Point 25/25
+18:06:51 echo:busy: processing
+18:06:52 //action:notification Knutwurst's Anycubic Printer Ready.
+18:06:54 Bilinear Leveling Grid:
+18:06:54 0      1      2      3      4
+18:06:54 0 -1.845 -2.017 -2.067 -1.940 -1.795
+18:06:54 1 -2.077 -2.187 -2.205 -2.085 -1.962
+18:06:54 2 -2.117 -2.217 -2.245 -2.125 -1.985
+18:06:54 3 -2.030 -2.182 -2.235 -2.120 -1.942
+18:06:54 4 -1.877 -2.067 -2.177 -2.075 -1.902
+18:06:54 X:385.00 Y:385.00 Z:38.70 E:0.00 Count X:30800 Y:38500 Z:14720
+18:06:54 ok
+18:06:54 >> G90
+18:06:54 ok
+18:06:54 >> G1 Z40 F600
+18:06:54 ok
+18:06:54 >> M400
+18:06:54 ok
+18:06:54 >> M500
+18:06:55 echo:Settings Stored (731 bytes; crc 363)
+18:06:55 //action:notification Settings Stored
+18:06:55 //action:notification Settings Stored
+18:06:55 ok
+18:06:55 >> M105
+18:06:55 ok T:28.27 /0.00 B:60.01 /60.00 @:0 B@:31
+18:09:49 >> M420 V0
+18:09:49 Bilinear Leveling Grid:
+18:09:49 0      1      2      3      4
+18:09:49 0 -1.845 -2.017 -2.067 -1.940 -1.795
+18:09:49 1 -2.077 -2.187 -2.205 -2.085 -1.962
+18:09:49 2 -2.117 -2.217 -2.245 -2.125 -1.985
+18:09:49 3 -2.030 -2.182 -2.235 -2.120 -1.942
+18:09:49 4 -1.877 -2.067 -2.177 -2.075 -1.902
+18:09:49 echo:Bed Leveling ON
+18:09:49 echo:Fade Height OFF
+18:09:49 ok
+18:09:49 >> G90
+18:09:49 ok
+18:09:49 >> G1 Z5 F600
+18:09:49 ok
+18:09:49 >> G1 X200 Y200 F3000
+18:09:54 echo:busy: processing
+18:09:57 ok
+18:09:57 >> G1 Z1 F300
+18:09:57 ok
+18:09:57 >> M400
+18:09:59 ok
+18:09:59 >> M114
+18:09:59 X:200.00 Y:200.00 Z:1.00 E:0.00 Count X:16000 Y:20000 Z:-498
+18:09:59 ok
+18:11:07 >> G1 Z0.4 F120
+18:11:07 ok
+18:11:07 >> M400
+18:11:08 ok
+18:11:08 >> M114
+18:11:08 X:200.00 Y:200.00 Z:0.40 E:0.00 Count X:16000 Y:20000 Z:-738
+18:11:08 ok
+18:11:20 >> G1 Z0.3 F120
+18:11:20 ok
+18:11:20 >> M400
+18:11:20 ok
+18:11:20 >> M114
+18:11:20 X:200.00 Y:200.00 Z:0.30 E:0.00 Count X:16000 Y:20000 Z:-778
+18:11:20 ok
+18:11:35 >> G1 Z0.2 F120
+18:11:35 ok
+18:11:35 >> M400
+18:11:35 ok
+18:11:35 >> M114
+18:11:35 X:200.00 Y:200.00 Z:0.20 E:0.00 Count X:16000 Y:20000 Z:-818
+18:11:35 ok
+18:11:48 >> G1 Z0.1 F120
+18:11:48 ok
+18:11:48 >> M400
+18:11:48 ok
+18:11:48 >> M114
+18:11:48 X:200.00 Y:200.00 Z:0.10 E:0.00 Count X:16000 Y:20000 Z:-858
+18:11:48 ok
+18:12:03 >> G1 Z0.05 F60
+18:12:03 ok
+18:12:03 >> M400
+18:12:03 ok
+18:12:03 >> M114
+18:12:03 X:200.00 Y:200.00 Z:0.05 E:0.00 Count X:16000 Y:20000 Z:-878
+18:12:03 ok
+18:12:32 >> M211 S0
+18:12:32 ok
+18:12:32 >> G1 Z0 F60
+18:12:32 ok
+18:12:32 >> M400
+18:12:32 ok
+18:12:32 >> M114
+18:12:32 X:200.00 Y:200.00 Z:0.00 E:0.00 Count X:16000 Y:20000 Z:-898
+18:12:32 ok
+18:12:49 >> G1 Z-0.05 F60
+18:12:49 ok
+18:12:49 >> M400
+18:12:50 ok
+18:12:50 >> M114
+18:12:50 X:200.00 Y:200.00 Z:-0.05 E:0.00 Count X:16000 Y:20000 Z:-918
+18:12:50 ok
+18:12:55 >> G1 Z-0.1 F60
+18:12:55 ok
+18:12:55 >> M400
+18:12:55 ok
+18:12:55 >> M114
+18:12:55 X:200.00 Y:200.00 Z:-0.10 E:0.00 Count X:16000 Y:20000 Z:-938
+18:12:55 ok
+18:13:06 >> G1 Z-0.15 F60
+18:13:06 ok
+18:13:06 >> M400
+18:13:07 ok
+18:13:07 >> M114
+18:13:07 X:200.00 Y:200.00 Z:-0.15 E:0.00 Count X:16000 Y:20000 Z:-958
+18:13:07 ok
+18:13:18 >> G1 Z-0.25 F60
+18:13:18 ok
+18:13:18 >> M400
+18:13:18 ok
+18:13:18 >> M114
+18:13:18 X:200.00 Y:200.00 Z:-0.25 E:0.00 Count X:16000 Y:20000 Z:-998
+18:13:18 ok
+18:13:28 >> G1 Z-0.35 F60
+18:13:28 ok
+18:13:28 >> M400
+18:13:29 ok
+18:13:29 >> M114
+18:13:29 X:200.00 Y:200.00 Z:-0.35 E:0.00 Count X:16000 Y:20000 Z:-1038
+18:13:29 ok
+18:13:42 >> G1 Z-0.55 F60
+18:13:42 ok
+18:13:42 >> M400
+18:13:43 ok
+18:13:43 >> M114
+18:13:43 X:200.00 Y:200.00 Z:-0.55 E:0.00 Count X:16000 Y:20000 Z:-1118
+18:13:43 ok
+18:14:20 >> M119
+18:14:20 Reporting endstop status
+18:14:20 x_min: open
+18:14:20 y_min: open
+18:14:20 z_min: TRIGGERED
+18:14:20 z2_min: TRIGGERED
+18:14:20 z_probe: open
+18:14:20 filament: open
+18:14:20 ok
+18:14:38 >> G1 Z5 F300
+18:14:38 ok
+18:14:38 >> M400
+18:14:39 ok
+18:14:39 >> M211 S1
+18:14:39 ok
+18:14:39 >> M114
+18:14:39 X:200.00 Y:200.00 Z:5.00 E:0.00 Count X:16000 Y:20000 Z:1102
+18:14:39 ok
+18:14:39 >> M119
+18:14:39 Reporting endstop status
+18:14:39 x_min: open
+18:14:39 y_min: open
+18:14:39 z_min: open
+18:14:39 z2_min: open
+18:14:39 z_probe: open
+18:14:39 filament: open
+18:14:39 ok
+18:19:48 >> G90
+18:19:48 ok
+18:19:48 >> G1 Z40 F600
+18:19:48 ok
+18:19:48 >> M400
+18:19:51 ok
+18:19:51 >> M114
+18:19:51 X:200.00 Y:200.00 Z:40.00 E:0.00 Count X:16000 Y:20000 Z:15102
+18:19:51 ok
+18:19:51 >> M105
+18:19:51 ok T:29.09 /0.00 B:60.02 /60.00 @:0 B@:29
+18:20:48 >> M119
+18:20:48 Reporting endstop status
+18:20:48 x_min: open
+18:20:48 y_min: open
+18:20:48 z_min: open
+18:20:48 z2_min: open
+18:20:48 z_probe: open
+18:20:48 filament: open
+18:20:48 ok
+18:20:48 >> G29
+18:20:48 //action:notification Probing Point 1/25
+18:20:53 echo:busy: processing
+18:20:56 //action:notification Probing Point 2/25
+18:20:58 echo:busy: processing
+18:20:59 //action:notification Probing Point 3/25
+18:21:02 //action:notification Probing Point 4/25
+18:21:03 echo:busy: processing
+18:21:06 //action:notification Probing Point 5/25
+18:21:08 echo:busy: processing
+18:21:09 //action:notification Probing Point 6/25
+18:21:12 //action:notification Probing Point 7/25
+18:21:13 echo:busy: processing
+18:21:15 //action:notification Probing Point 8/25
+18:21:18 echo:busy: processing
+18:21:18 //action:notification Probing Point 9/25
+18:21:21 //action:notification Probing Point 10/25
+18:21:23 echo:busy: processing
+18:21:24 //action:notification Probing Point 11/25
+18:21:27 //action:notification Probing Point 12/25
+18:21:28 echo:busy: processing
+18:21:30 //action:notification Probing Point 13/25
+18:21:33 echo:busy: processing
+18:21:34 //action:notification Probing Point 14/25
+18:21:37 //action:notification Probing Point 15/25
+18:21:38 echo:busy: processing
+18:21:40 //action:notification Probing Point 16/25
+18:21:43 echo:busy: processing
+18:21:43 //action:notification Probing Point 17/25
+18:21:46 //action:notification Probing Point 18/25
+18:21:48 echo:busy: processing
+18:21:49 //action:notification Probing Point 19/25
+18:21:52 //action:notification Probing Point 20/25
+18:21:53 echo:busy: processing
+18:21:56 //action:notification Probing Point 21/25
+18:21:58 echo:busy: processing
+18:21:59 //action:notification Probing Point 22/25
+18:22:02 //action:notification Probing Point 23/25
+18:22:03 echo:busy: processing
+18:22:05 //action:notification Probing Point 24/25
+18:22:08 echo:busy: processing
+18:22:08 //action:notification Probing Point 25/25
+18:22:11 //action:notification Knutwurst's Anycubic Printer Ready.
+18:22:13 echo:busy: processing
+18:22:14 Bilinear Leveling Grid:
+18:22:14 0      1      2      3      4
+18:22:14 0 -2.885 -3.107 -3.265 -3.312 -3.300
+18:22:14 1 -2.107 -2.367 -2.517 -2.505 -2.435
+18:22:14 2 -1.252 -1.497 -1.682 -1.665 -1.565
+18:22:14 3 -1.172 -1.455 -1.632 -1.610 -1.510
+18:22:14 4 -1.207 -1.475 -1.648 -1.625 -1.500
+18:22:14 X:385.00 Y:385.00 Z:38.30 E:0.00 Count X:30800 Y:38500 Z:14720
+18:22:14 ok
+18:22:14 >> G90
+18:22:14 ok
+18:22:14 >> G1 Z40 F600
+18:22:14 ok
+18:22:14 >> M400
+18:22:14 ok
+18:22:14 >> M105
+18:22:14 ok T:28.66 /0.00 B:59.96 /60.00 @:0 B@:32
+18:25:45 >> G29
+18:25:45 //action:notification Probing Point 1/25
+18:25:50 echo:busy: processing
+18:25:55 echo:busy: processing
+18:25:55 //action:notification Probing Point 2/25
+18:25:59 //action:notification Probing Point 3/25
+18:26:00 echo:busy: processing
+18:26:02 //action:notification Probing Point 4/25
+18:26:05 //action:notification Probing Point 5/25
+18:26:05 echo:busy: processing
+18:26:08 //action:notification Probing Point 6/25
+18:26:10 echo:busy: processing
+18:26:11 //action:notification Probing Point 7/25
+18:26:14 //action:notification Probing Point 8/25
+18:26:15 echo:busy: processing
+18:26:17 //action:notification Probing Point 9/25
+18:26:20 echo:busy: processing
+18:26:21 //action:notification Probing Point 10/25
+18:26:24 //action:notification Probing Point 11/25
+18:26:25 echo:busy: processing
+18:26:27 //action:notification Probing Point 12/25
+18:26:30 //action:notification Probing Point 13/25
+18:26:30 echo:busy: processing
+18:26:33 //action:notification Probing Point 14/25
+18:26:35 echo:busy: processing
+18:26:36 //action:notification Probing Point 15/25
+18:26:39 //action:notification Probing Point 16/25
+18:26:40 echo:busy: processing
+18:26:43 //action:notification Probing Point 17/25
+18:26:45 echo:busy: processing
+18:26:46 //action:notification Probing Point 18/25
+18:26:49 //action:notification Probing Point 19/25
+18:26:50 echo:busy: processing
+18:26:52 //action:notification Probing Point 20/25
+18:26:55 echo:busy: processing
+18:26:55 //action:notification Probing Point 21/25
+18:26:58 //action:notification Probing Point 22/25
+18:27:00 echo:busy: processing
+18:27:01 //action:notification Probing Point 23/25
+18:27:05 //action:notification Probing Point 24/25
+18:27:05 echo:busy: processing
+18:27:08 //action:notification Probing Point 25/25
+18:27:10 echo:busy: processing
+18:27:11 //action:notification Knutwurst's Anycubic Printer Ready.
+18:27:13 Bilinear Leveling Grid:
+18:27:13 0      1      2      3      4
+18:27:13 0 -2.087 -2.515 -2.872 -3.022 -3.172
+18:27:13 1 -2.182 -2.532 -2.795 -2.895 -3.000
+18:27:13 2 -2.125 -2.402 -2.595 -2.665 -2.692
+18:27:13 3 -1.905 -2.200 -2.370 -2.362 -2.327
+18:27:13 4 -1.622 -1.877 -2.057 -2.025 -1.920
+18:27:13 X:385.00 Y:385.00 Z:38.72 E:0.00 Count X:30800 Y:38500 Z:14720
+18:27:13 ok
+18:27:13 >> G90
+18:27:13 ok
+18:27:13 >> G1 Z40 F600
+18:27:13 ok
+18:27:13 >> M400
+18:27:13 ok
+18:27:13 >> M105
+18:27:13 ok T:28.18 /0.00 B:60.00 /60.00 @:0 B@:33
+18:27:27 >> M140 S0
+18:27:27 //action:notification Bed Cooling...
+18:27:27 //action:notification Knutwurst's Anycubic Printer Ready.
+18:27:27 ok
+18:27:27 >> M104 S0
+18:27:27 //action:notification Knutwurst's Anycubic Printer Ready.
+18:27:27 ok
+18:27:27 >> M84
+18:27:27 ok
+18:27:27 >> M105
+18:27:27 ok T:28.18 /0.00 B:59.95 /0.00 @:0 B@:0
+18:27:27 closing
+---- new session 18:31:09
+18:31:09 open, waiting for boot
+18:31:18 ready
+18:31:18 >> M412 S0
+18:31:18 ok
+18:31:18 >> M140 S60
+18:31:18 //action:notification Bed Heating...
+18:31:18 ok
+18:31:18 >> M105
+18:31:18 ok T:27.27 /0.00 B:46.84 /60.00 @:0 B@:0
+18:31:18 >> M119
+18:31:18 Reporting endstop status
+18:31:18 x_min: open
+18:31:18 y_min: open
+18:31:18 z_min: open
+18:31:18 z2_min: open
+18:31:18 z_probe: open
+18:31:18 filament: open
+18:31:18 ok
+18:33:10 >> G28
+18:33:15 echo:busy: processing
+18:33:20 echo:busy: processing
+18:33:25 echo:busy: processing
+18:33:30 echo:busy: processing
+18:33:35 echo:busy: processing
+18:33:40 echo:busy: processing
+18:33:45 echo:busy: processing
+18:33:49 X:-10.00 Y:0.00 Z:0.00 E:0.00 Count X:-800 Y:0 Z:0
+18:33:49 ok
+18:33:49 >> G90
+18:33:49 ok
+18:33:49 >> G1 Z40 F600
+18:33:49 ok
+18:33:49 >> M400
+18:33:53 ok
+18:33:53 >> M114
+18:33:53 X:-10.00 Y:0.00 Z:40.00 E:0.00 Count X:-800 Y:0 Z:16000
+18:33:53 ok
+18:33:53 >> M105
+18:33:53 ok T:26.79 /0.00 B:61.03 /60.00 @:0 B@:28
+18:34:35 >> M119
+18:34:35 Reporting endstop status
+18:34:35 x_min: TRIGGERED
+18:34:35 y_min: TRIGGERED
+18:34:35 z_min: open
+18:34:35 z2_min: open
+18:34:35 z_probe: open
+18:34:35 filament: open
+18:34:35 ok
+18:34:35 >> G29
+18:34:35 //action:notification Probing Point 1/25
+18:34:40 echo:busy: processing
+18:34:42 //action:notification Probing Point 2/25
+18:34:45 echo:busy: processing
+18:34:45 //action:notification Probing Point 3/25
+18:34:49 //action:notification Probing Point 4/25
+18:34:50 echo:busy: processing
+18:34:52 //action:notification Probing Point 5/25
+18:34:55 //action:notification Probing Point 6/25
+18:34:55 echo:busy: processing
+18:34:58 //action:notification Probing Point 7/25
+18:35:00 echo:busy: processing
+18:35:01 //action:notification Probing Point 8/25
+18:35:04 //action:notification Probing Point 9/25
+18:35:05 echo:busy: processing
+18:35:08 //action:notification Probing Point 10/25
+18:35:10 echo:busy: processing
+18:35:11 //action:notification Probing Point 11/25
+18:35:14 //action:notification Probing Point 12/25
+18:35:15 echo:busy: processing
+18:35:17 //action:notification Probing Point 13/25
+18:35:20 //action:notification Probing Point 14/25
+18:35:20 echo:busy: processing
+18:35:23 //action:notification Probing Point 15/25
+18:35:25 echo:busy: processing
+18:35:26 //action:notification Probing Point 16/25
+18:35:30 //action:notification Probing Point 17/25
+18:35:30 echo:busy: processing
+18:35:33 //action:notification Probing Point 18/25
+18:35:35 echo:busy: processing
+18:35:36 //action:notification Probing Point 19/25
+18:35:39 //action:notification Probing Point 20/25
+18:35:40 echo:busy: processing
+18:35:42 //action:notification Probing Point 21/25
+18:35:45 echo:busy: processing
+18:35:45 //action:notification Probing Point 22/25
+18:35:48 //action:notification Probing Point 23/25
+18:35:50 echo:busy: processing
+18:35:52 //action:notification Probing Point 24/25
+18:35:55 //action:notification Probing Point 25/25
+18:35:55 echo:busy: processing
+18:35:58 //action:notification Knutwurst's Anycubic Printer Ready.
+18:36:00 Bilinear Leveling Grid:
+18:36:00 0      1      2      3      4
+18:36:00 0 -3.170 -3.365 -3.465 -3.382 -3.312
+18:36:00 1 -3.487 -3.627 -3.660 -3.545 -3.435
+18:36:00 2 -3.650 -3.730 -3.722 -3.602 -3.455
+18:36:00 3 -3.732 -3.822 -3.797 -3.642 -3.465
+18:36:00 4 -3.655 -3.750 -3.762 -3.602 -3.380
+18:36:00 X:385.00 Y:385.00 Z:40.18 E:0.00 Count X:30800 Y:38500 Z:14720
+18:36:00 ok
+18:36:00 >> G90
+18:36:00 ok
+18:36:00 >> G1 Z40 F600
+18:36:00 ok
+18:36:00 >> M400
+18:36:00 ok
+18:36:00 >> M105
+18:36:00 ok T:27.10 /0.00 B:60.10 /60.00 @:0 B@:34
+18:37:23 >> M119
+18:37:23 Reporting endstop status
+18:37:23 x_min: open
+18:37:23 y_min: open
+18:37:23 z_min: open
+18:37:23 z2_min: open
+18:37:23 z_probe: open
+18:37:23 filament: open
+18:37:23 ok
+18:37:23 >> G29
+18:37:24 //action:notification Probing Point 1/25
+18:37:28 echo:busy: processing
+18:37:33 echo:busy: processing
+18:37:34 //action:notification Probing Point 2/25
+18:37:37 //action:notification Probing Point 3/25
+18:37:38 echo:busy: processing
+18:37:40 //action:notification Probing Point 4/25
+18:37:43 //action:notification Probing Point 5/25
+18:37:43 echo:busy: processing
+18:37:46 //action:notification Probing Point 6/25
+18:37:48 echo:busy: processing
+18:37:49 //action:notification Probing Point 7/25
+18:37:53 //action:notification Probing Point 8/25
+18:37:53 echo:busy: processing
+18:37:56 //action:notification Probing Point 9/25
+18:37:58 echo:busy: processing
+18:37:59 //action:notification Probing Point 10/25
+18:38:02 //action:notification Probing Point 11/25
+18:38:03 echo:busy: processing
+18:38:05 //action:notification Probing Point 12/25
+18:38:08 echo:busy: processing
+18:38:08 //action:notification Probing Point 13/25
+18:38:11 //action:notification Probing Point 14/25
+18:38:13 echo:busy: processing
+18:38:15 //action:notification Probing Point 15/25
+18:38:18 //action:notification Probing Point 16/25
+18:38:18 echo:busy: processing
+18:38:21 //action:notification Probing Point 17/25
+18:38:23 echo:busy: processing
+18:38:24 //action:notification Probing Point 18/25
+18:38:27 //action:notification Probing Point 19/25
+18:38:28 echo:busy: processing
+18:38:30 //action:notification Probing Point 20/25
+18:38:33 echo:busy: processing
+18:38:33 //action:notification Probing Point 21/25
+18:38:37 //action:notification Probing Point 22/25
+18:38:38 echo:busy: processing
+18:38:40 //action:notification Probing Point 23/25
+18:38:43 //action:notification Probing Point 24/25
+18:38:43 echo:busy: processing
+18:38:46 //action:notification Probing Point 25/25
+18:38:48 echo:busy: processing
+18:38:49 //action:notification Knutwurst's Anycubic Printer Ready.
+18:38:52 Bilinear Leveling Grid:
+18:38:52 0      1      2      3      4
+18:38:52 0 -3.415 -3.570 -3.640 -3.525 -3.435
+18:38:52 1 -3.620 -3.730 -3.747 -3.615 -3.495
+18:38:52 2 -3.640 -3.722 -3.715 -3.605 -3.465
+18:38:52 3 -3.572 -3.682 -3.685 -3.555 -3.415
+18:38:52 4 -3.367 -3.487 -3.547 -3.437 -3.277
+18:38:52 X:385.00 Y:385.00 Z:40.08 E:0.00 Count X:30800 Y:38500 Z:14720
+18:38:52 ok
+18:38:52 >> G90
+18:38:52 ok
+18:38:52 >> G1 Z40 F600
+18:38:52 ok
+18:38:52 >> M400
+18:38:52 ok
+18:38:52 >> M105
+18:38:52 ok T:27.16 /0.00 B:60.01 /60.00 @:0 B@:27
+18:39:07 >> M140 S0
+18:39:07 //action:notification Bed Cooling...
+18:39:07 //action:notification Knutwurst's Anycubic Printer Ready.
+18:39:07 ok
+18:39:07 >> M105
+18:39:07 ok T:27.16 /0.00 B:59.95 /0.00 @:0 B@:41
+18:42:43 >> M420 S0
+18:42:43 echo:Bed Leveling OFF
+18:42:43 echo:Fade Height OFF
+18:42:43 X:385.00 Y:385.00 Z:36.72 E:0.00 Count X:30800 Y:38500 Z:14689
+18:42:43 ok
+18:42:43 >> G90
+18:42:43 ok
+18:42:43 >> G1 X200 Y200 F3000
+18:42:43 ok
+18:42:43 >> G1 Z5 F600
+18:42:43 ok
+18:42:43 >> G1 Z0 F120
+18:42:43 ok
+18:42:43 >> M400
+18:42:48 echo:busy: processing
+18:42:53 echo:busy: processing
+18:42:54 ok
+18:42:54 >> M114
+18:42:54 X:200.00 Y:200.00 Z:0.00 E:0.00 Count X:16000 Y:20000 Z:0
+18:42:54 ok
+18:42:54 >> M119
+18:42:54 Reporting endstop status
+18:42:54 x_min: open
+18:42:54 y_min: open
+18:42:54 z_min: TRIGGERED
+18:42:54 z2_min: open
+18:42:54 z_probe: open
+18:42:54 filament: open
+18:42:54 ok
+18:50:26 >> G1 Z30 F600
+18:50:26 ok
+18:50:26 >> M400
+18:50:29 ok
+18:50:29 >> M114
+18:50:29 X:200.00 Y:200.00 Z:30.00 E:0.00 Count X:16000 Y:20000 Z:12000
+18:50:29 ok
+18:50:29 >> M119
+18:50:29 Reporting endstop status
+18:50:29 x_min: open
+18:50:29 y_min: open
+18:50:29 z_min: open
+18:50:29 z2_min: open
+18:50:29 z_probe: open
+18:50:29 filament: open
+18:50:29 ok
+18:51:05 >> G1 Z0 F600
+18:51:05 ok
+18:51:05 >> M400
+18:51:08 ok
+18:51:08 >> M211 S0
+18:51:08 ok
+18:51:08 >> G1 Z-1 F60
+18:51:08 ok
+18:51:08 >> M400
+18:51:09 ok
+18:51:09 >> M114
+18:51:09 X:200.00 Y:200.00 Z:-1.00 E:0.00 Count X:16000 Y:20000 Z:-400
+18:51:09 ok
+18:51:09 >> M119
+18:51:09 Reporting endstop status
+18:51:09 x_min: open
+18:51:09 y_min: open
+18:51:09 z_min: TRIGGERED
+18:51:09 z2_min: TRIGGERED
+18:51:09 z_probe: open
+18:51:09 filament: open
+18:51:09 ok
+19:03:38 >> M140 S0
+19:03:38 //action:notification Bed Cooling...
+19:03:38 //action:notification Knutwurst's Anycubic Printer Ready.
+19:03:38 ok
+19:03:38 closing
