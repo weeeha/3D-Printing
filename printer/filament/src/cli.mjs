@@ -22,6 +22,7 @@ export const USAGE = `usage: levels <command>
   reorder                               spools under ${LOW_GRAMS} g and colours with no sealed spare
   log-print <file.3mf> --slots 1=A1,2=B4 [--progress N]   a print the watcher missed
   gaps                                  what the ledger could not count
+  ams [--json]                          what the printer's AMS reports loaded now (type, colour, remain)
 <spool> is a track id (fil-0001) or a shelf id from catalog/src/data/spools.json.`;
 
 const SLOT = /^(?:[AB][1-4]|ext)$/;
