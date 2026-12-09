@@ -101,7 +101,8 @@ def build_head():
     return head.cut(bore).cut(cable)
 
 
-def build_base():
+def build_base(stub=True):
+    """stub=False leaves the thread off; base.py adds the real one."""
     plate = (
         cq.Workplane("XY").box(base_w, base_d, base_t, centered=(True, True, False))
         .edges("|Z").fillet(base_r).faces(">Z").edges().fillet(6)
@@ -111,7 +112,8 @@ def build_base():
     post = cq.Workplane("XY").workplane(offset=base_t).circle(post_d / 2).extrude(shoulder_z - base_t)
     thread = cq.Workplane("XY").workplane(offset=shoulder_z).circle(thread_major_d / 2).extrude(thread_len)
     cable = cq.Workplane("XY").workplane(offset=base_t + 6).circle(cable_d / 2).extrude(shoulder_z + thread_len)
-    return plate.union(neck).union(post).union(thread).cut(cable)
+    body = plate.union(neck).union(post)
+    return (body.union(thread) if stub else body).cut(cable)
 
 
 if __name__ == "__main__":

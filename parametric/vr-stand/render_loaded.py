@@ -52,15 +52,15 @@ def droid_body():
 
 def main():
     WORK.mkdir(exist_ok=True)
-    head, T = cr.build()                      # cradle in headset axes + move onto the post
-    head.apply_transform(T)
+    head, T = cr.build()                      # cradle in world axes; T moves the headset onto it
     head.export(WORK / "head_world.stl")
-    base = vs.build_base()
+    import base as bs
+    bs.build().export(WORK / "base_world.stl")    # our base with the real thread
     off = T[:3, 3].tolist()                   # same move for the headset, mm
 
     mesh = {
         "head": str(WORK / "head_world.stl"),
-        "base": export(base, "base_world"),
+        "base": str(WORK / "base_world.stl"),
         "droid": droid_body() if DROID_3MF.exists() else None,
     }
     quest = {"glb": str(quest3.GLB), "keep": ["Object_7", "Object_9"], "offset": off}
