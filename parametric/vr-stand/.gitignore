@@ -2,3 +2,7 @@ render/
 *.stl
 !vr_stand_cradle.stl
 !vr_stand_base.stl
+*.gcode.3mf
+machine.json
+process.json
+filament.json
