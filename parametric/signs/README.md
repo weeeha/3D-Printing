@@ -110,7 +110,14 @@ way, to cut filament changes. Each colour owns its own height band, printed face
   apex. The dot sits slightly higher and smaller than on the board so every yellow gap
   inside the triangle is at least 1 mm; the build warns if one drops below that.
 
-Printing: import, keep the three parts as one object, assign filaments by part name
+**Ready to print:** `lsign_clankers_panel_P1S.gcode.3mf` is the sliced Bambu Studio
+project (P1S, 0.4 nozzle, textured PEI, 0.2 mm, prime tower off, no brim: the sign fills
+the bed width). Filament 1 white, 2 black, 3 yellow. Sliced 2026-12-11: 2 filament
+changes, about 2 h 57 min, 131 g (107 white, 10 black, 13 yellow), under 1 g of purge.
+Open it, map the three filaments to AMS slots, send. The prime tower has to stay off:
+with it on, the slicer reports a tower and model conflict because the plate is full.
+
+Printing by hand: import, keep the three parts as one object, assign filaments by part name
 (`base_white`, `layer_black`, `layer_yellow`), 0.2 mm layers. With only two changes the
 prime tower can be switched off. It also works without the AMS: add a pause at the
 first black layer and at the first yellow layer, and swap the spool by hand.
