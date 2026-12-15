@@ -33,7 +33,9 @@ panel leads and NOTICE follows. Two related conventions are baked into the copy:
   them exactly, so the top face is flat with no fragile raised ridges.
 - **0.6 mm is exactly 3 layers at 0.2 mm** — the colour change lands on a layer boundary
   rather than mid-layer. Keep `INLAY` an integer multiple of your layer height.
-- Rounded corners R6, 3.2 mm black keyline border, four Ø4.5 mm holes for M4 screws.
+- Rounded corners R6, four Ø4.5 mm holes for M4 screws.
+- Black keyline on the plate edge, no white rim: 3.2 mm on the colour signs, 2.2 mm on the
+  two-tone ones. Its corners follow the R6 so the inlay never pokes past the rounded edge.
 
 ### The colour model
 
@@ -76,6 +78,49 @@ multi-material parts — do not add a gap.
 A 256 × 200 mm flat plate is close to the worst case for FDM: maximum leverage for corner
 lift as the first layers cool. PLA or PETG rather than ABS/ASA, brim on, textured PEI
 plate, enclosure door open for PLA.
+
+## Stacked colour layers: `build_sign_layered.py`
+
+The "No clankers" icon-panel sign (`lsign_clankers_panel.3mf`) is built a different
+way, to cut filament changes. Each colour owns its own height band, printed face up:
+
+| z (mm) | Colour | What | Layers @ 0.2 |
+|---|---|---|---|
+| 0.0 – 3.0 | white | whole plate | 15 |
+| 3.0 – 3.6 | black | frame, rules, roundel, text, and the full header band | 3 |
+| 3.6 – 4.6 | yellow | header band minus triangle and letters | 5 |
+
+- **Two filament changes for the whole print**: white → black at z 3.0 and black →
+  yellow at z 3.6. The flush inlay above changes colour on every one of its top layers,
+  about 6 changes for a white / black / yellow sign.
+- The triangle and CAUTION read as black because the yellow has holes there, so they
+  sit 1.0 mm below the yellow surface. Body text and the roundel stand 0.6 mm proud of
+  the white.
+- The black under the yellow is not extra filament. In the inlay version the same
+  volume is white plate; this only changes which spool it comes from.
+- Yellow is 1.0 mm (5 layers) because yellow PLA is translucent and 0.6 mm over black
+  looks muddy.
+- Dark goes under light. Black → yellow is the expensive flush (dark to light) and
+  white → black is cheap. Yellow under black would need hidden yellow under every
+  black glyph, and its edges would show around the panel text.
+- The build asserts that yellow stands on black everywhere (nothing printed over air)
+  and that every band is a whole number of layers.
+- The alert triangle is the board's own drawing (`board_triangle`), not
+  `alert_triangle` from the colour script, whose "!" stem runs into the outline at the
+  apex. The dot sits slightly higher and smaller than on the board so every yellow gap
+  inside the triangle is at least 1 mm; the build warns if one drops below that.
+
+**Ready to print:** `lsign_clankers_panel_P1S.gcode.3mf` is the sliced Bambu Studio
+project (P1S, 0.4 nozzle, textured PEI, 0.2 mm, prime tower off, no brim: the sign fills
+the bed width). Filament 1 white, 2 black, 3 yellow. Sliced 2026-12-11: 2 filament
+changes, about 2 h 57 min, 131 g (107 white, 10 black, 13 yellow), under 1 g of purge.
+Open it, map the three filaments to AMS slots, send. The prime tower has to stay off:
+with it on, the slicer reports a tower and model conflict because the plate is full.
+
+Printing by hand: import, keep the three parts as one object, assign filaments by part name
+(`base_white`, `layer_black`, `layer_yellow`), 0.2 mm layers. With only two changes the
+prime tower can be switched off. It also works without the AMS: add a pause at the
+first black layer and at the first yellow layer, and swap the spool by hand.
 
 ## Editing
 

@@ -22,7 +22,7 @@ PLATE_T = 4.0
 INLAY = 0.6                       # colour-change depth == pocket depth
 CORNER_R = 6.0
 MARGIN = 16.0                     # text margin (frame sits further out, at FRAME_O)
-FRAME_O, FRAME_T = 6.0, 2.2
+FRAME_O, FRAME_T = 0.0, 2.2       # frame on the plate edge (no cream rim)
 USABLE_W = PLATE_W - 2 * MARGIN   # 224.0
 USABLE_H = PLATE_H - 2 * MARGIN   # 168.0
 HOLE_D = 4.5
@@ -161,11 +161,22 @@ def glyph_faces(text, font, height):
     return faces
 
 
+def rrect(x, y, w, h, r):
+    """Rectangle with rounded corners (radius r) as a planar face at z = 0."""
+    if r <= 0:
+        return Part.makePlane(w, h, App.Vector(x, y, 0))
+    sol = Part.makePlane(w, h, App.Vector(x, y, 0)).extrude(App.Vector(0, 0, 1))
+    vert = [e for e in sol.Edges if abs(e.BoundBox.ZLength - 1) < 1e-6]
+    sol = sol.makeFillet(r, vert)
+    return [f for f in sol.Faces if f.BoundBox.ZMax < 1e-6][0]
+
+
 def frame_face():
-    outer = Part.makePlane(PLATE_W - 2 * FRAME_O, PLATE_H - 2 * FRAME_O,
-                           App.Vector(FRAME_O, FRAME_O, 0))
+    # Corners follow the plate's R6, so the frame never pokes past the rounded edge.
+    outer = rrect(FRAME_O, FRAME_O, PLATE_W - 2 * FRAME_O, PLATE_H - 2 * FRAME_O,
+                  CORNER_R - FRAME_O)
     i = FRAME_O + FRAME_T
-    inner = Part.makePlane(PLATE_W - 2 * i, PLATE_H - 2 * i, App.Vector(i, i, 0))
+    inner = rrect(i, i, PLATE_W - 2 * i, PLATE_H - 2 * i, CORNER_R - i)
     return outer.cut(inner)
 
 
