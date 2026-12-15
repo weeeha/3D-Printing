@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VR stand: concept check</title>
+<style>
+  :root { --ink:#1d1d1f; --mute:#6e6e73; --line:#d2d2d7; --blue:#1f6fe5; --bluefill:rgba(31,111,229,.12); --grey:#e6e6e9; --red:#c8321e; --page:#f5f3ee; --card:#fdfcf8; --head:#eeebe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 -apple-system, "SF Pro Text", Helvetica, sans-serif; color:var(--ink); background:var(--page); }
+  main { max-width:1180px; margin:0 auto; padding:28px 28px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:16px; margin:32px 0 10px; }
+  p.lede { color:var(--mute); margin:0 0 20px; max-width:760px; }
+  .row { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .row.two { grid-template-columns:1.3fr 1fr; }
+  figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  figcaption { font-size:13px; color:var(--mute); margin-top:6px; }
+  figure img { width:100%; display:block; border-radius:6px; }
+  svg { width:100%; height:auto; display:block; }
+  .hs { fill:var(--card); stroke:var(--ink); stroke-width:2; }
+  .foam { fill:var(--grey); stroke:var(--ink); stroke-width:1.5; }
+  .cr { fill:var(--bluefill); stroke:var(--blue); stroke-width:2.5; }
+  .crd { fill:none; stroke:var(--blue); stroke-width:2; stroke-dasharray:5 4; }
+  .thin { fill:none; stroke:var(--ink); stroke-width:1.5; }
+  .dim { stroke:var(--red); stroke-width:1.3; fill:none; }
+  .dimt { fill:var(--red); font:600 15px -apple-system, sans-serif; }
+  .lbl { fill:var(--mute); font:12px -apple-system, sans-serif; }
+  table { border-collapse:collapse; width:100%; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:14px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:var(--head); font-weight:600; }
+  td.k { color:var(--red); font-weight:700; width:34px; }
+  td.v { white-space:nowrap; color:var(--mute); }
+  ol li { margin-bottom:6px; }
+  .note { font-size:13px; color:var(--mute); }
+</style>
+</head>
+<body>
+<main>
+  <h1>VR headset stand: does this match your sketch?</h1>
+  <p class="lede">Black is the headset (Quest 3, my reading). Blue is the printed part: a low cradle on the desk.
+  The headset sits upright on its bottom edge, and a tongue rises into the nose gap so it can't slide sideways.
+  Nothing is modelled yet. Sizes on this page are placeholders until the measurements below come in.</p>
+
+  <div class="row">
+    <figure>
+      <img src="nick-sketch.webp" alt="Nick's iPad sketch">
+      <figcaption>Your sketch.</figcaption>
+    </figure>
+
+    <!-- FACE-SIDE VIEW -->
+    <figure>
+      <svg viewBox="0 0 480 360">
+        <!-- strap posts -->
+        <rect class="hs" x="40" y="30" width="22" height="200" rx="8"/>
+        <rect class="hs" x="418" y="30" width="22" height="200" rx="8"/>
+        <!-- body -->
+        <rect class="hs" x="56" y="70" width="368" height="200" rx="56"/>
+        <!-- facial interface foam with nose gap -->
+        <path class="foam" d="M86 120 Q90 92 128 92 L352 92 Q390 92 394 120 L394 222 Q392 250 360 252
+          L282 252 Q272 252 268 240 L254 196 Q240 168 226 196 L212 240 Q208 252 198 252
+          L120 252 Q88 250 86 222 Z"/>
+        <!-- lenses -->
+        <ellipse class="thin" cx="176" cy="160" rx="38" ry="34"/>
+        <ellipse class="thin" cx="304" cy="160" rx="38" ry="34"/>
+        <!-- cradle -->
+        <path class="cr" d="M44 230 Q44 316 130 318 L350 318 Q436 316 436 230 L436 258 L420 258
+          Q414 290 360 292 L282 292 L262 214 Q240 160 218 214 L198 292 L120 292 Q66 290 60 258 L44 258 Z"/>
+        <text class="lbl" x="240" y="345" text-anchor="middle">from the face side, looking at the lenses</text>
+      </svg>
+      <figcaption>Face side. The cradle follows the bottom of the headset and the tongue fills the nose gap.</figcaption>
+    </figure>
+
+    <!-- SIDE VIEW -->
+    <figure>
+      <svg viewBox="0 0 480 360">
+        <!-- strap -->
+        <path class="thin" d="M300 120 Q420 90 460 150" />
+        <path class="thin" d="M300 150 Q400 150 450 200" />
+        <!-- body: visor at left, foam at right -->
+        <path class="hs" d="M70 90 Q60 90 58 120 L58 240 Q60 280 110 282 L250 282 L250 80 L110 80 Q78 82 70 90 Z"/>
+        <path class="foam" d="M250 92 L300 100 Q312 104 312 120 L312 254 Q312 270 300 272 L250 276 Z"/>
+        <!-- cradle -->
+        <path class="cr" d="M40 240 Q40 316 110 318 L320 318 Q340 316 340 296 L340 250 L326 250 L326 292 L110 292 Q58 290 54 240 Z"/>
+        <!-- nose tongue (hidden) -->
+        <path class="crd" d="M252 292 L262 236 Q280 214 298 236 L306 292"/>
+        <text class="lbl" x="58" y="60">front (sensors)</text>
+        <text class="lbl" x="268" y="60">face side</text>
+        <text class="lbl" x="240" y="345" text-anchor="middle">side view, strap folded back</text>
+      </svg>
+      <figcaption>Side view. Dashed is the tongue hidden inside the facial interface.</figcaption>
+    </figure>
+  </div>
+
+  <h2>What I need you to measure (headset on a table, ruler or calipers)</h2>
+  <div class="row two">
+    <figure>
+      <svg viewBox="0 0 560 380">
+        <rect class="hs" x="66" y="70" width="428" height="220" rx="60"/>
+        <path class="foam" d="M100 124 Q104 96 146 96 L414 96 Q456 96 460 124 L460 240 Q458 268 422 270
+          L330 270 Q318 270 314 256 L298 210 Q280 176 262 210 L246 256 Q242 270 230 270
+          L138 270 Q102 268 100 240 Z"/>
+        <!-- A: foam width at bottom -->
+        <path class="dim" d="M100 320 L460 320 M100 312 L100 328 M460 312 L460 328"/>
+        <text class="dimt" x="280" y="342" text-anchor="middle">A</text>
+        <!-- B: nose gap width -->
+        <path class="dim" d="M240 296 L320 296 M240 288 L240 304 M320 288 L320 304"/>
+        <text class="dimt" x="280" y="292" text-anchor="middle" dy="-2">B</text>
+        <!-- C: nose gap height -->
+        <path class="dim" d="M350 270 L350 188 M342 188 L358 188 M342 270 L358 270"/>
+        <text class="dimt" x="362" y="236">C</text>
+        <!-- D: body width -->
+        <path class="dim" d="M66 40 L494 40 M66 32 L66 48 M494 32 L494 48"/>
+        <text class="dimt" x="280" y="30" text-anchor="middle">D</text>
+        <!-- G: corner radius -->
+        <path class="dim" d="M494 230 Q494 290 434 290"/>
+        <text class="dimt" x="500" y="292">G</text>
+        <text class="lbl" x="280" y="372" text-anchor="middle">face side</text>
+      </svg>
+    </figure>
+    <table>
+      <tr><th></th><th>Measurement</th><th>Spec / guess</th></tr>
+      <tr><td class="k">A</td><td>Foam width along its bottom edge, outside to outside</td><td class="v">? ~170</td></tr>
+      <tr><td class="k">B</td><td>Nose gap width where it meets the bottom edge</td><td class="v">? ~40</td></tr>
+      <tr><td class="k">C</td><td>Nose gap height, bottom edge up to the top of the arch</td><td class="v">? ~35</td></tr>
+      <tr><td class="k">D</td><td>Plastic body width</td><td class="v">184 (Meta)</td></tr>
+      <tr><td class="k">E</td><td>Depth, front sensor face to the foam's face edge, at the bottom</td><td class="v">? 98 + foam</td></tr>
+      <tr><td class="k">F</td><td>Nose gap depth: how far in from the foam edge you can push a finger before hitting plastic</td><td class="v">? ~25</td></tr>
+      <tr><td class="k">G</td><td>Bottom corner radius of the body (or: a photo is enough)</td><td class="v">? ~30</td></tr>
+    </table>
+  </div>
+  <p class="note">Even better than numbers: two photos with a ruler lying in frame, one straight at the face side and one from directly below.
+  I trace the outlines from those and scale them to the ruler, so the cradle follows the real curves and not my guess.</p>
+
+  <h2>Three questions</h2>
+  <ol>
+    <li><b>Headset:</b> Quest 3 (not 3S or Quest 2)? Which strap: the stock soft one, the Elite strap, or a third-party one like BoboVR? The strap decides whether it stands upright on its own or tips back.</li>
+    <li><b>Reading:</b> desk cradle, headset upright on its bottom edge, tongue in the nose gap. Right, or should it hang or lean back instead?</li>
+    <li><b>Extras:</b> a slot for the USB-C charging cable (port is on the left side), or keep it plain?</li>
+  </ol>
+</main>
+</body>
+</html>
