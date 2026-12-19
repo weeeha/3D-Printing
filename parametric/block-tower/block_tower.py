@@ -168,13 +168,63 @@ def wobble_block(w, h, d, amt, rng):
     return m3d.Manifold.hull_points(v)
 
 
+def wobble_round_block(w, h, d, amt, r, rng, seg=40):
+    """Wobbly block with rounded corners and edges. Spheres sit at the
+    jittered corners; all spheres in a ring share one height, so the hull's
+    top and bottom are still flat planes for stacking."""
+    r = max(0.3, min(r, w * 0.45, d * 0.45, h * 0.45))
+    balls = []
+    for z in (-h / 2 + r, h / 2 - r):
+        for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            jx, jy = rng.uniform(-amt, amt, 2)
+            balls.append(m3d.Manifold.sphere(r, seg).translate(
+                [sx * (w / 2 - r) + jx, sy * (d / 2 - r) + jy, z]))
+    return m3d.Manifold.batch_hull(balls)
+
+
+def concrete_texture(tm, seed, amp=0.3, pit_depth=0.5):
+    """Cast-concrete surface: soft lumpy noise plus small air-hole pits.
+    Displacement only goes inward and skips the flat top and bottom faces,
+    so outer sizes and stacking contacts are unchanged."""
+    from scipy.spatial import cKDTree
+    rng = np.random.default_rng(seed)
+    v = tm.vertices.copy()
+    n = tm.vertex_normals
+    z0, z1 = v[:, 2].min(), v[:, 2].max()
+    flat = ((np.abs(v[:, 2] - z0) < 1e-3) | (np.abs(v[:, 2] - z1) < 1e-3)) & (np.abs(n[:, 2]) > 0.95)
+    # lumpy noise: a handful of random plane waves at 2.5-9 mm wavelengths
+    lump = np.zeros(len(v))
+    for _ in range(10):
+        k = rng.normal(size=3); k /= np.linalg.norm(k)
+        lam = rng.uniform(2.5, 9.0)
+        lump += np.sin(v @ k * 2 * np.pi / lam + rng.uniform(0, 2 * np.pi))
+    lump = (lump - lump.min()) / (np.ptp(lump) + 1e-9)
+    disp = amp * lump
+    # air-hole pits, roughly one per 20 mm^2 of surface
+    area = tm.area
+    npits = int(area / 20)
+    if npits:
+        idx = rng.choice(len(v), npits, replace=True)
+        centres = v[idx]
+        radii = rng.uniform(0.5, 1.2, npits)
+        tree = cKDTree(v)
+        for c, r in zip(centres, radii):
+            js = np.array(tree.query_ball_point(c, r), dtype=int)
+            if len(js):
+                dd = np.linalg.norm(v[js] - c, axis=1)
+                disp[js] += pit_depth * (1 - (dd / r) ** 2)
+    disp[flat] = 0
+    tm.vertices = v - n * disp[:, None]
+    return tm
+
+
 def to_trimesh(m):
     mesh = m.to_mesh()
     return trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties)[:, :3],
                            faces=np.asarray(mesh.tri_verts), process=True)
 
 
-def build(style="cubic", edges="sharp", wobble=0.9, scale=0.5, min_mm=4.0,
+def build(style="cubic", edges="round", wobble=0.9, scale=0.5, min_mm=4.0,
           relief_depth=20.0, max_depth=70.0, keep_nebraska=True, seed=7):
     rng = np.random.default_rng(seed)
     stack = solve_stack(BLOCKS, keep_nebraska)
@@ -215,7 +265,10 @@ def build(style="cubic", edges="sharp", wobble=0.9, scale=0.5, min_mm=4.0,
     for p in parts:
         w, h, d = p["w"], p["h"], p["d"]
         small = min(w, h, d)
-        if wobble > 0:
+        if wobble > 0 and edges == "round":
+            r = small * (0.42 if p["shape"] == "soft" else 0.25)
+            m = wobble_round_block(w, h, d, wobble * min(1.0, small / 12), min(r, 6.0), rng)
+        elif wobble > 0:
             m = wobble_block(w, h, d, wobble * min(1.0, small / 12), rng)
         elif p["shape"] == "soft" and edges != "sharp":
             m = soft_profile_box(w, h, d, small * 0.35)
@@ -233,19 +286,30 @@ def build(style="cubic", edges="sharp", wobble=0.9, scale=0.5, min_mm=4.0,
     return out
 
 
-def export(parts, outdir, combined=True):
+# three close concrete greys (light, mid, warm); picked per block
+CONCRETE = {"light": "#cfccc6", "mid": "#b3b1ac", "warm": "#bdb6aa"}
+
+
+def export(parts, outdir, combined=True, texture=True, seed=7):
     os.makedirs(outdir, exist_ok=True)
     meta = []
     scene = []
+    crng = np.random.default_rng(seed + 1)
+    names = list(CONCRETE)
     for i, (p, m) in enumerate(parts):
+        if texture:  # even ~1 mm triangles so the texture has vertices to move
+            m = m.refine_to_length(1.1)
         tm = to_trimesh(m)
+        if texture:
+            tm = concrete_texture(tm, seed * 1000 + i)
         scene.append(tm)
         # printable orientation: own bottom on the bed, centred
         pm = tm.copy()
         pm.apply_translation([-p["cx"], 0, -p["z0"]])
         pm.export(os.path.join(outdir, f"{i:02d}_{p['name']}.stl"))
         meta.append(dict(i=i, name=p["name"], w=round(p["w"], 2), d=round(p["d"], 2),
-                         h=round(p["h"], 2), x=round(p["cx"], 2), z=round(p["z0"], 2)))
+                         h=round(p["h"], 2), x=round(p["cx"], 2), z=round(p["z0"], 2),
+                         colour=names[crng.integers(len(names))]))
     if combined:
         trimesh.util.concatenate(scene).export(os.path.join(outdir, "assembly.stl"))
     with open(os.path.join(outdir, "parts.json"), "w") as f:
@@ -256,12 +320,13 @@ def export(parts, outdir, combined=True):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--style", default="cubic", choices=["relief", "cubic"])
-    ap.add_argument("--edges", default="sharp", choices=["sharp", "round", "chamfer"])
+    ap.add_argument("--edges", default="round", choices=["sharp", "round", "chamfer"])
     ap.add_argument("--wobble", type=float, default=0.9)
     ap.add_argument("--scale", type=float, default=0.5, help="mm per drawing pixel")
     ap.add_argument("--no-nebraska", action="store_true")
+    ap.add_argument("--no-texture", action="store_true")
     ap.add_argument("--out", default="stl")
     a = ap.parse_args()
     parts = build(a.style, a.edges, a.wobble, a.scale, keep_nebraska=not a.no_nebraska)
-    meta = export(parts, a.out)
+    meta = export(parts, a.out, texture=not a.no_texture)
     print(f"{len(meta)} parts -> {a.out}")
