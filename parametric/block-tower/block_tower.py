@@ -182,42 +182,6 @@ def wobble_round_block(w, h, d, amt, r, rng, seg=40):
     return m3d.Manifold.batch_hull(balls)
 
 
-def concrete_texture(tm, seed, amp=0.15, pit_depth=0.2):
-    """Cast-concrete surface: soft lumpy noise plus small air-hole pits.
-    Displacement only goes inward and skips the flat top and bottom faces,
-    so outer sizes and stacking contacts are unchanged."""
-    from scipy.spatial import cKDTree
-    rng = np.random.default_rng(seed)
-    v = tm.vertices.copy()
-    n = tm.vertex_normals
-    z0, z1 = v[:, 2].min(), v[:, 2].max()
-    flat = ((np.abs(v[:, 2] - z0) < 1e-3) | (np.abs(v[:, 2] - z1) < 1e-3)) & (np.abs(n[:, 2]) > 0.95)
-    # lumpy noise: a handful of random plane waves at 2.5-9 mm wavelengths
-    lump = np.zeros(len(v))
-    for _ in range(10):
-        k = rng.normal(size=3); k /= np.linalg.norm(k)
-        lam = rng.uniform(2.5, 9.0)
-        lump += np.sin(v @ k * 2 * np.pi / lam + rng.uniform(0, 2 * np.pi))
-    lump = (lump - lump.min()) / (np.ptp(lump) + 1e-9)
-    disp = amp * lump
-    # air-hole pits, roughly one per 20 mm^2 of surface
-    area = tm.area
-    npits = int(area / 20)
-    if npits:
-        idx = rng.choice(len(v), npits, replace=True)
-        centres = v[idx]
-        radii = rng.uniform(0.5, 1.2, npits)
-        tree = cKDTree(v)
-        for c, r in zip(centres, radii):
-            js = np.array(tree.query_ball_point(c, r), dtype=int)
-            if len(js):
-                dd = np.linalg.norm(v[js] - c, axis=1)
-                disp[js] += pit_depth * (1 - (dd / r) ** 2)
-    disp[flat] = 0
-    tm.vertices = v - n * disp[:, None]
-    return tm
-
-
 def to_trimesh(m):
     mesh = m.to_mesh()
     return trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties)[:, :3],
@@ -286,30 +250,19 @@ def build(style="cubic", edges="round", wobble=0.9, scale=0.5, min_mm=4.0,
     return out
 
 
-# three close concrete greys (light, mid, warm); picked per block
-CONCRETE = {"light": "#cfccc6", "mid": "#b3b1ac", "warm": "#bdb6aa"}
-
-
-def export(parts, outdir, combined=True, texture=False, seed=7):
+def export(parts, outdir, combined=True):
     os.makedirs(outdir, exist_ok=True)
     meta = []
     scene = []
-    crng = np.random.default_rng(seed + 1)
-    names = list(CONCRETE)
     for i, (p, m) in enumerate(parts):
-        if texture:  # even ~1 mm triangles so the texture has vertices to move
-            m = m.refine_to_length(1.1)
         tm = to_trimesh(m)
-        if texture:
-            tm = concrete_texture(tm, seed * 1000 + i)
         scene.append(tm)
         # printable orientation: own bottom on the bed, centred
         pm = tm.copy()
         pm.apply_translation([-p["cx"], 0, -p["z0"]])
         pm.export(os.path.join(outdir, f"{i:02d}_{p['name']}.stl"))
         meta.append(dict(i=i, name=p["name"], w=round(p["w"], 2), d=round(p["d"], 2),
-                         h=round(p["h"], 2), x=round(p["cx"], 2), z=round(p["z0"], 2),
-                         colour=names[crng.integers(len(names))]))
+                         h=round(p["h"], 2), x=round(p["cx"], 2), z=round(p["z0"], 2)))
     if combined:
         trimesh.util.concatenate(scene).export(os.path.join(outdir, "assembly.stl"))
     with open(os.path.join(outdir, "parts.json"), "w") as f:
@@ -324,15 +277,8 @@ if __name__ == "__main__":
     ap.add_argument("--wobble", type=float, default=0.9)
     ap.add_argument("--scale", type=float, default=0.5, help="mm per drawing pixel")
     ap.add_argument("--no-nebraska", action="store_true")
-    ap.add_argument("--relief", action="store_true",
-                    help="also cut a light concrete relief into the printed sides (off by default; "
-                         "the concrete look normally comes from the texture map and fuzzy skin)")
-    ap.add_argument("--glb", default="", help="also write a concrete-textured GLB view here")
     ap.add_argument("--out", default="stl")
     a = ap.parse_args()
     parts = build(a.style, a.edges, a.wobble, a.scale, keep_nebraska=not a.no_nebraska)
-    meta = export(parts, a.out, texture=a.relief)
-    if a.glb:
-        from concrete_map import export_glb
-        export_glb(parts, meta, a.glb)
+    meta = export(parts, a.out)
     print(f"{len(meta)} parts -> {a.out}")
