@@ -31,7 +31,9 @@ as tall as the pad + cushion stack beside it. Print it in a contrasting colour.
 | `stl/assembly.stl` | All parts in place, for viewing only. |
 | `stl/parts.json` | Each part's size and position (x = left-right, z = height, mm). |
 
-Previews are in the project files under `block-tower/` (PNGs are LFS in this repo).
+The STLs are generated, not committed (this repo ignores `*.stl` outside LFS paths).
+Run `python block_tower.py` to make them, or grab `block-tower-stl.zip` and the
+preview PNGs from the project files under `block-tower/`.
 
 ## Rebuild
 
