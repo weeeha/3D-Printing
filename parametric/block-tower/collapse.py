@@ -117,15 +117,53 @@ def export(rest, outdir, post_pos=None):
     return meta
 
 
+PRESETS = {  # the four previewed collapses; Nick chose "heap"
+    "toppled": dict(seed=1, push=0.3, tip=3.0, tip_dir=0, slip=0.3),
+    "heap": dict(seed=3, push=0.3, tip=3.0, tip_dir=70, slip=0.3),
+    "rubble": dict(seed=8, push=0.3, tip=3.0, tip_dir=45, slip=0.25),
+    "spread": dict(seed=7, push=0.3, tip=3.0, tip_dir=-10, slip=0.25),
+}
+
+
+def fuse(rest, plate=1.2, settle=0.5):
+    """One printable sculpture: each block is swept `settle` mm downward so
+    resting contacts overlap, everything is unioned, the bottom is cut flat at
+    z=0, and a thin ground plate under the footprint ties the pile together."""
+    solids = []
+    for _, tm in rest:
+        v = tm.vertices
+        pts = np.vstack([v, v - [0, 0, settle]])
+        solids.append(m3d.Manifold.hull_points(pts))
+    heap = m3d.Manifold.batch_boolean(solids, m3d.OpType.Add)
+    big = 2000
+    heap = heap ^ m3d.Manifold.cube([big, big, big]).translate([-big / 2, -big / 2, 0])
+    # ground plate: convex footprint of everything touching the ground, +3 mm
+    sl = heap.slice(0.05)
+    foot = sl.hull().offset(3.0, m3d.JoinType.Round)
+    base = m3d.Manifold.extrude(foot, plate)
+    heap = heap + base
+    tm = to_trimesh(heap)
+    parts = tm.split(only_watertight=False)
+    return tm, len(parts)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--preset", choices=list(PRESETS), default="heap")
+    ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--push", type=float, default=0.0)
     ap.add_argument("--slip", type=float, default=1.0, help="friction scale for the first 1.5 s")
     ap.add_argument("--tip", type=float, default=0.0, help="spin rate rad/s tipping the tower over")
     ap.add_argument("--tip-dir", type=float, default=0.0, help="degrees: 0 toward the post, 90 toward viewer")
-    ap.add_argument("--out", default="build/collapse")
+    ap.add_argument("--out", default="collapsed")
     a = ap.parse_args()
-    rest = simulate(a.seed, a.push, tip=a.tip, tip_dir=a.tip_dir, slip=a.slip)
+    cfg = dict(PRESETS[a.preset])
+    if a.seed is not None:
+        cfg.update(seed=a.seed, push=a.push, tip=a.tip, tip_dir=a.tip_dir, slip=a.slip)
+    rest = simulate(**cfg)
     export(rest, a.out)
-    print(f"{len(rest)} blocks at rest -> {a.out}")
+    heap, pieces = fuse(rest)
+    heap.export(os.path.join(a.out, "collapsed_heap.stl"))
+    lo, hi = heap.bounds
+    print(f"{len(rest)} blocks at rest -> {a.out}; fused heap {pieces} piece(s), "
+          f"{hi[0]-lo[0]:.0f} x {hi[1]-lo[1]:.0f} x {hi[2]-lo[2]:.0f} mm, watertight={heap.is_watertight}")

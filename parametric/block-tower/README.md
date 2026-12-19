@@ -58,3 +58,29 @@ The wobble is seeded (`seed=7`), so rebuilding gives the same parts.
 Stack from the bottom, using `assembly.stl` or the preview as the map. All blocks
 are centred front to back. For a display piece that gets bumped, a dot of museum
 putty or glue on the upper small parts keeps them put.
+
+## Collapsed version
+
+`collapse.py` pulls the tiny post out and lets MuJoCo knock the tower down, using the
+same 61 blocks (convex, so the collision shapes are exact). To make it actually fall
+rather than just sag, everything above the slab starts tipping over, friction is low
+for the first 1.5 s and then grippy so the pile settles, and any block that skids past
+110 mm is dropped back onto the heap so it fits the bed.
+
+Four previewed presets: `toppled`, `heap`, `rubble`, `spread`. **Nick chose `heap`**
+(base buried under the pile).
+
+```
+pip install mujoco
+python collapse.py                 # heap preset -> collapsed/
+python collapse.py --preset rubble
+```
+
+Output in `collapsed/`:
+
+- `collapsed_heap.stl` is one fused, watertight sculpture: **238 × 212 × 77 mm**.
+  Each block is swept 0.5 mm down so resting contacts overlap, the bottom is cut flat,
+  and a 1.2 mm ground plate ties the pile together. Put the 212 mm side across the
+  filament-cutter axis. The tilted blocks overhang, so print with tree supports.
+- `NN_name.stl` holds each block in its resting pose, if you want to rebuild the pile
+  from loose parts.
