@@ -182,7 +182,7 @@ def wobble_round_block(w, h, d, amt, r, rng, seg=40):
     return m3d.Manifold.batch_hull(balls)
 
 
-def concrete_texture(tm, seed, amp=0.3, pit_depth=0.5):
+def concrete_texture(tm, seed, amp=0.15, pit_depth=0.2):
     """Cast-concrete surface: soft lumpy noise plus small air-hole pits.
     Displacement only goes inward and skips the flat top and bottom faces,
     so outer sizes and stacking contacts are unchanged."""
@@ -290,7 +290,7 @@ def build(style="cubic", edges="round", wobble=0.9, scale=0.5, min_mm=4.0,
 CONCRETE = {"light": "#cfccc6", "mid": "#b3b1ac", "warm": "#bdb6aa"}
 
 
-def export(parts, outdir, combined=True, texture=True, seed=7):
+def export(parts, outdir, combined=True, texture=False, seed=7):
     os.makedirs(outdir, exist_ok=True)
     meta = []
     scene = []
@@ -324,9 +324,15 @@ if __name__ == "__main__":
     ap.add_argument("--wobble", type=float, default=0.9)
     ap.add_argument("--scale", type=float, default=0.5, help="mm per drawing pixel")
     ap.add_argument("--no-nebraska", action="store_true")
-    ap.add_argument("--no-texture", action="store_true")
+    ap.add_argument("--relief", action="store_true",
+                    help="also cut a light concrete relief into the printed sides (off by default; "
+                         "the concrete look normally comes from the texture map and fuzzy skin)")
+    ap.add_argument("--glb", default="", help="also write a concrete-textured GLB view here")
     ap.add_argument("--out", default="stl")
     a = ap.parse_args()
     parts = build(a.style, a.edges, a.wobble, a.scale, keep_nebraska=not a.no_nebraska)
-    meta = export(parts, a.out, texture=not a.no_texture)
+    meta = export(parts, a.out, texture=a.relief)
+    if a.glb:
+        from concrete_map import export_glb
+        export_glb(parts, meta, a.glb)
     print(f"{len(meta)} parts -> {a.out}")
