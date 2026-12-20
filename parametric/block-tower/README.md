@@ -82,9 +82,22 @@ Output in `collapsed/`:
 - `collapsed_heap.stl` is the print: one fused, watertight piece. At full size the
   `spread` pile is 251 × 263 mm, too big for the bed, so it is turned 167.5° and
   scaled to **93%**, giving **228 × 239 × 73 mm**. Put the 228 mm side across the
-  filament-cutter axis. Each block is swept 0.5 mm down so resting contacts overlap,
-  the bottom is cut flat, and a 1.2 mm ground plate ties the pile together. The tilted
-  blocks overhang, so print with tree supports.
+  filament-cutter axis. Each block is swept 0.5 mm down so resting contacts overlap and
+  the bottom is cut flat. **No ground plate** (Nick: just print the blocks), so it is one
+  main pile plus 23 small loose bits, all sitting flat on the bed. The tilted blocks
+  overhang, so print with tree supports. `fuse(rest, plate=1.2)` adds a plate back.
 - `collapsed_heap_fullsize.stl` is the same pile at 100%, for a bigger printer.
 - `NN_name.stl` holds each block (full size) in its resting pose, if you want to rebuild
   the pile from loose parts.
+
+### Museum render
+
+`museum_render.py` puts the pile on a white plinth in a grey gallery with a warm
+overhead spot and a wall-style label, and renders it with Blender Cycles:
+
+```
+blender -b -P museum_render.py -- collapsed museum.png 384 1600 1100
+```
+
+Ubuntu's Blender build has no OpenImageDenoise, so the script uses adaptive sampling
+instead (about 2.5 minutes on 4 cores at those settings).

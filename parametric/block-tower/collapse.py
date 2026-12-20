@@ -149,10 +149,11 @@ def fit_to_bed(tm, bed=(228.0, 256.0)):
     return tm, d, s
 
 
-def fuse(rest, plate=1.2, settle=0.5):
+def fuse(rest, plate=0.0, settle=0.5):
     """One printable sculpture: each block is swept `settle` mm downward so
-    resting contacts overlap, everything is unioned, the bottom is cut flat at
-    z=0, and a thin ground plate under the footprint ties the pile together."""
+    resting contacts overlap, everything is unioned and the bottom is cut flat
+    at z=0. No ground plate by default (Nick wants only the blocks printed), so
+    bits lying apart print as separate islands; plate=1.2 adds one."""
     solids = []
     for _, tm in rest:
         v = tm.vertices
@@ -162,10 +163,9 @@ def fuse(rest, plate=1.2, settle=0.5):
     big = 2000
     heap = heap ^ m3d.Manifold.cube([big, big, big]).translate([-big / 2, -big / 2, 0])
     # ground plate: convex footprint of everything touching the ground, +3 mm
-    sl = heap.slice(0.05)
-    foot = sl.hull().offset(3.0, m3d.JoinType.Round)
-    base = m3d.Manifold.extrude(foot, plate)
-    heap = heap + base
+    if plate > 0:
+        foot = heap.slice(0.05).hull().offset(3.0, m3d.JoinType.Round)
+        heap = heap + m3d.Manifold.extrude(foot, plate)
     tm = to_trimesh(heap)
     parts = tm.split(only_watertight=False)
     return tm, len(parts)
