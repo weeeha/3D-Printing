@@ -117,12 +117,36 @@ def export(rest, outdir, post_pos=None):
     return meta
 
 
-PRESETS = {  # the four previewed collapses; Nick chose "heap"
+PRESETS = {  # the four previewed collapses; Nick first chose "heap", then "spread" (final)
     "toppled": dict(seed=1, push=0.3, tip=3.0, tip_dir=0, slip=0.3),
     "heap": dict(seed=3, push=0.3, tip=3.0, tip_dir=70, slip=0.3),
     "rubble": dict(seed=8, push=0.3, tip=3.0, tip_dir=45, slip=0.25),
     "spread": dict(seed=7, push=0.3, tip=3.0, tip_dir=-10, slip=0.25),
 }
+
+
+def fit_to_bed(tm, bed=(228.0, 256.0)):
+    """Turn the heap about z to the angle with the smallest footprint, then
+    shrink it evenly only if it still overhangs the bed (the default bed is a
+    256 mm plate with the filament-cutter zone taking one side down to ~228)."""
+    xy = tm.vertices[:, :2]
+    best = None
+    for d in np.arange(0, 180, 0.5):
+        a = np.radians(d)
+        R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+        e = np.ptp(xy @ R.T, axis=0)
+        k = max(e[0] / bed[0], e[1] / bed[1])
+        if best is None or k < best[0]:
+            best = (k, d)
+    k, d = best
+    tm = tm.copy()
+    tm.apply_transform(trimesh.transformations.rotation_matrix(np.radians(d), [0, 0, 1]))
+    s = min(1.0, 1.0 / k)
+    if s < 1.0:
+        tm.apply_scale(s)
+    lo, hi = tm.bounds
+    tm.apply_translation([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]])
+    return tm, d, s
 
 
 def fuse(rest, plate=1.2, settle=0.5):
@@ -149,7 +173,8 @@ def fuse(rest, plate=1.2, settle=0.5):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--preset", choices=list(PRESETS), default="heap")
+    ap.add_argument("--preset", choices=list(PRESETS), default="spread")
+    ap.add_argument("--no-fit", action="store_true", help="keep full size and original angle")
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--push", type=float, default=0.0)
     ap.add_argument("--slip", type=float, default=1.0, help="friction scale for the first 1.5 s")
@@ -163,7 +188,12 @@ if __name__ == "__main__":
     rest = simulate(**cfg)
     export(rest, a.out)
     heap, pieces = fuse(rest)
-    heap.export(os.path.join(a.out, "collapsed_heap.stl"))
+    heap.export(os.path.join(a.out, "collapsed_heap_fullsize.stl"))
+    note = ""
+    if not a.no_fit:
+        heap, ang, sc = fit_to_bed(heap)
+        heap.export(os.path.join(a.out, "collapsed_heap.stl"))
+        note = f" (turned {ang:.1f} deg, scaled {sc*100:.0f}% to fit the bed)"
     lo, hi = heap.bounds
     print(f"{len(rest)} blocks at rest -> {a.out}; fused heap {pieces} piece(s), "
-          f"{hi[0]-lo[0]:.0f} x {hi[1]-lo[1]:.0f} x {hi[2]-lo[2]:.0f} mm, watertight={heap.is_watertight}")
+          f"{hi[0]-lo[0]:.1f} x {hi[1]-lo[1]:.1f} x {hi[2]-lo[2]:.1f} mm{note}, watertight={heap.is_watertight}")

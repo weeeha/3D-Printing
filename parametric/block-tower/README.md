@@ -67,20 +67,24 @@ rather than just sag, everything above the slab starts tipping over, friction is
 for the first 1.5 s and then grippy so the pile settles, and any block that skids past
 110 mm is dropped back onto the heap so it fits the bed.
 
-Four previewed presets: `toppled`, `heap`, `rubble`, `spread`. **Nick chose `heap`**
-(base buried under the pile).
+Four previewed presets: `toppled`, `heap`, `rubble`, `spread`. **Nick chose `spread`**
+(2026-12-20, "exactly this version"; he had picked `heap` first). The simulation is
+deterministic, so the same preset always gives the same pile.
 
 ```
 pip install mujoco
-python collapse.py                 # heap preset -> collapsed/
-python collapse.py --preset rubble
+python collapse.py                 # spread preset -> collapsed/
+python collapse.py --preset heap
 ```
 
 Output in `collapsed/`:
 
-- `collapsed_heap.stl` is one fused, watertight sculpture: **238 × 212 × 77 mm**.
-  Each block is swept 0.5 mm down so resting contacts overlap, the bottom is cut flat,
-  and a 1.2 mm ground plate ties the pile together. Put the 212 mm side across the
-  filament-cutter axis. The tilted blocks overhang, so print with tree supports.
-- `NN_name.stl` holds each block in its resting pose, if you want to rebuild the pile
-  from loose parts.
+- `collapsed_heap.stl` is the print: one fused, watertight piece. At full size the
+  `spread` pile is 251 × 263 mm, too big for the bed, so it is turned 167.5° and
+  scaled to **93%**, giving **228 × 239 × 73 mm**. Put the 228 mm side across the
+  filament-cutter axis. Each block is swept 0.5 mm down so resting contacts overlap,
+  the bottom is cut flat, and a 1.2 mm ground plate ties the pile together. The tilted
+  blocks overhang, so print with tree supports.
+- `collapsed_heap_fullsize.stl` is the same pile at 100%, for a bigger printer.
+- `NN_name.stl` holds each block (full size) in its resting pose, if you want to rebuild
+  the pile from loose parts.
