@@ -101,3 +101,16 @@ blender -b -P museum_render.py -- collapsed museum.png 384 1600 1100
 
 Ubuntu's Blender build has no OpenImageDenoise, so the script uses adaptive sampling
 instead (about 2.5 minutes on 4 cores at those settings).
+
+### Life-size installation render
+
+`installation_render.py` shows the collapsed pile as real cast-concrete blocks lying
+straight on a gallery floor (no plinth), scaled 20× so the pile is about 5 × 5 m and
+1.6 m tall, with a bench for scale. The concrete surface (mottling, grit, air holes) is
+a render-only material; the printed parts stay plain grey.
+
+```
+blender -b -P installation_render.py -- collapsed installation.png 256 1600 1000 [scale]
+```
+
+About 8 minutes on 4 cores at those settings.

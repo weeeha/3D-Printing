@@ -55,6 +55,7 @@ for f in files:
     if o.dimensions.length < 1.0:  # importer converted mm to metres
         o.scale = (1000, 1000, 1000)
         bpy.context.view_layer.update()
+    o.data.materials.clear()
     o.data.materials.append(grey_pla)
     for p in o.data.polygons:
         p.use_smooth = True
